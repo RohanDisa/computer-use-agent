@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ParaBank | Find Transactions</title>
+</head>
+<body>
+<div id="headerPanel">
+  <ul class="button"><li class="home"><a href="index.htm">home</a></li></ul>
+</div>
+
+<div id="leftPanel">
+  <p class="heading">Account Services</p>
+  <ul class="services">
+    <li><a href="overview.htm">Accounts Overview</a></li>
+    <li><a href="openaccount.htm">Open New Account</a></li>
+    <li><a href="transfer.htm">Transfer Funds</a></li>
+    <li><a href="findtrans.htm">Find Transactions</a></li>
+    <li><a href="logout.htm">Log Out</a></li>
+  </ul>
+</div>
+
+<div id="rightPanel">
+  <h1 class="title">Find Transactions</h1>
+  <form id="findByAmountForm" action="transaction.htm" method="get">
+    <table class="form">
+      <tr>
+        <td>Account:</td>
+        <td><input type="text" id="accountId" name="accountId" value=""></td>
+      </tr>
+      <tr>
+        <td>Find by Amount</td>
+        <td><input type="text" id="criteria.amount" name="amount" value=""></td>
+        <td><input type="submit" class="button" value="Find Transactions"></td>
+      </tr>
+    </table>
+  </form>
+</div>
+
+<div id="footerPanel">
+  <p>ParaBank fixture &mdash; offline replay target.</p>
+</div>
+</body>
+</html>

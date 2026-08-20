@@ -1,0 +1,98 @@
+# Risk policy. Maps (action, url path, target description) to SAFE or RISKY.
+#
+# SAFE  = reversible. Navigating, reading, typing into a field that has not been
+#         submitted. A wrong safe action costs a page load.
+# RISKY = irreversible from the application's point of view. Moves money, creates
+#         or destroys a record, or is a final confirmation. A wrong risky action
+#         cannot be undone by the automation that caused it.
+#
+# Evaluation order: first matching rule wins. If nothing matches, `default_submit`
+# applies to submit-shaped actions and `default` applies to everything else.
+version: 1
+
+rules:
+  # --- explicitly irreversible ---
+  - id: transfer_funds
+    action: click
+    path: "^/parabank/transfer\\.htm$"
+    target_matches: "(?i)transfer"
+    risk: risky
+    reason: "Moves money between accounts. Irreversible without a counter-transfer."
+
+  - id: bill_pay
+    action: click
+    path: "^/parabank/billpay\\.htm$"
+    risk: risky
+    reason: "Sends a payment to an external payee. Irreversible."
+
+  - id: open_account
+    action: click
+    path: "^/parabank/openaccount\\.htm$"
+    target_matches: "(?i)open new account"
+    risk: risky
+    reason: "Creates a real account record and moves an opening deposit."
+
+  - id: update_profile_submit
+    action: click
+    path: "^/parabank/updateprofile\\.htm$"
+    target_matches: "(?i)update profile"
+    risk: risky
+    reason: "Overwrites customer-of-record data."
+
+  # --- explicitly reversible ---
+  - id: read_anything
+    action: read
+    risk: safe
+    reason: "Reads never mutate state."
+
+  - id: navigate_anywhere_allowlisted
+    action: navigate
+    risk: safe
+    reason: "Navigation is bounded by the allowlist and does not mutate state."
+
+  - id: wait
+    action: wait_for
+    risk: safe
+
+  - id: type_into_field
+    action: type
+    risk: safe
+    reason: "Typing is not submitting. The submit that follows carries the risk."
+
+  - id: select_option
+    action: select
+    risk: safe
+
+  - id: login
+    action: click
+    path: "^/parabank/(index|login)\\.htm$"
+    target_matches: "(?i)log ?in"
+    risk: safe
+    reason: "Establishes a session. Reversible by logging out."
+
+  - id: find_transactions
+    action: click
+    path: "^/parabank/findtrans\\.htm$"
+    risk: safe
+    reason: "A query. Returns rows, changes nothing."
+
+# Applied to click/submit-shaped actions that matched no rule above.
+# Fail safe: an unrecognised submit is assumed to be irreversible.
+default_submit: risky
+
+# Applied to everything else that matched no rule.
+default: safe
+
+# Substrings that make an unmatched action submit-shaped.
+submit_indicators:
+  - submit
+  - confirm
+  - send
+  - pay
+  - transfer
+  - delete
+  - remove
+  - withdraw
+  - deposit
+  - apply
+  - accept

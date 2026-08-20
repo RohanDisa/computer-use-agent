@@ -1,0 +1,65 @@
+# Redaction. Applied to every value on its way to disk: run logs, artifacts,
+# LLM transcripts, evidence metadata, intervention requests.
+#
+# Two mechanisms:
+#   1. Params declared `sensitive: true` are replaced by [REDACTED:<param_name>]
+#      wherever their literal value appears. Registered at run start.
+#   2. The patterns below catch values that were never declared as params.
+version: 1
+
+patterns:
+  - name: ssn
+    regex: "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+    replacement: "[REDACTED:ssn]"
+
+  - name: card_number
+    # 13-19 digits, optionally separated by spaces or dashes.
+    regex: "\\b(?:\\d[ -]?){12,18}\\d\\b"
+    replacement: "[REDACTED:card_number]"
+
+  - name: account_number
+    # ParaBank account ids are 5-6 digits. Deliberately broad: over-redacting a
+    # log line is cheap, leaking an account number in a public repo is not.
+    regex: "(?i)\\b(?:account(?:[ _-]?(?:number|no|id|#))?)\\s*[:=#]?\\s*(\\d{5,})\\b"
+    replacement: "account [REDACTED:account_number]"
+
+  - name: bearer_token
+    regex: "(?i)\\bbearer\\s+[A-Za-z0-9._\\-]{16,}"
+    replacement: "Bearer [REDACTED:token]"
+
+  - name: api_key
+    regex: "(?i)\\b(?:sk|pk|api[_-]?key|token|secret)[_-]?[:=]?\\s*[\"']?([A-Za-z0-9_\\-]{20,})[\"']?"
+    replacement: "[REDACTED:api_key]"
+
+  - name: jsessionid
+    regex: "(?i)JSESSIONID=[A-Za-z0-9]+"
+    replacement: "JSESSIONID=[REDACTED:cookie]"
+
+  - name: password_field
+    regex: "(?i)\"(password|passwd|pwd)\"\\s*:\\s*\"[^\"]*\""
+    replacement: "\"\\1\": \"[REDACTED:password]\""
+
+  - name: email
+    regex: "\\b[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}\\b"
+    replacement: "[REDACTED:email]"
+
+# HTML/DOM attributes stripped from element fingerprints before write. These
+# routinely carry session state or user data.
+fingerprint_attr_denylist:
+  - value
+  - placeholder
+  - href
+  - src
+  - title
+  - data-account
+  - data-customer
+  - jsessionid
+
+# Query string keys whose values are replaced in any URL that gets logged.
+url_param_denylist:
+  - id
+  - accountId
+  - customerId
+  - password
+  - token
+  - jsessionid

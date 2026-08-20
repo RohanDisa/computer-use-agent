@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "parabank.read_account_activity",
+  "version": 1,
+  "name": "Read account activity",
+  "description": "Log in as a member and read the details and recent activity of one of their accounts. Returns the balance and account type. Reports ACCOUNT_NOT_FOUND when the account does not belong to the member or does not exist.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "http://localhost:8080/parabank/index.htm",
+    "app_fingerprint": {}
+  },
+  "params": [
+    {
+      "name": "username",
+      "type": "string",
+      "required": true,
+      "description": "Member's login name."
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Member's password. Never written to disk in any form.",
+      "sensitive": true
+    },
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "The account to read. Bound into the activity URL rather than frozen into it.",
+      "pattern": "\\d{4,10}"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "balance",
+      "type": "currency",
+      "description": "Current balance of the account.",
+      "extract": {
+        "description": "the Balance value in the account details table",
+        "candidates": [
+          {
+            "strategy": "label",
+            "label": "Balance",
+            "name_match": "exact",
+            "confidence": 0.9
+          },
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "anchor": { "kind": "after_label", "text": "Balance:" },
+            "confidence": 0.6
+          }
+        ],
+        "fingerprint": { "role": "cell", "name": "$2,345.67", "tag": "td", "attrs": {} }
+      },
+      "transform": "currency",
+      "required": true
+    },
+    {
+      "name": "account_type",
+      "type": "string",
+      "description": "CHECKING or SAVINGS.",
+      "extract": {
+        "description": "the Account Type value in the account details table",
+        "candidates": [
+          {
+            "strategy": "label",
+            "label": "Account Type",
+            "name_match": "exact",
+            "confidence": 0.9
+          }
+        ],
+        "fingerprint": { "role": "cell", "name": "CHECKING", "tag": "td", "attrs": {} }
+      },
+      "transform": "text",
+      "required": false
+    }
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "index": 0,
+      "action": "navigate",
+      "value": { "kind": "literal", "literal": "http://localhost:8080/parabank/index.htm" },
+      "risk": "safe",
+      "description": "Open the bank's login page.",
+      "timeout_ms": 15000
+    },
+    {
+      "id": "type_username",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Username field in the login form",
+        "candidates": [
+          { "strategy": "role_name", "role": "textbox", "name": "Username", "name_match": "exact", "confidence": 0.95 },
+          { "strategy": "label", "label": "Username", "name_match": "exact", "confidence": 0.85 },
+          { "strategy": "dom_path", "raw": "input[name='username']", "confidence": 0.4 }
+        ],
+        "fingerprint": { "role": "textbox", "name": "Username", "tag": "input", "attrs": { "type": "text" } }
+      },
+      "value": { "kind": "param", "param": "username" },
+      "risk": "safe"
+    },
+    {
+      "id": "type_password",
+      "index": 2,
+      "action": "type",
+      "target": {
+        "description": "the Password field in the login form",
+        "candidates": [
+          { "strategy": "role_name", "role": "textbox", "name": "Password", "name_match": "exact", "confidence": 0.95 },
+          { "strategy": "label", "label": "Password", "name_match": "exact", "confidence": 0.85 },
+          { "strategy": "dom_path", "raw": "input[name='password']", "confidence": 0.4 }
+        ],
+        "fingerprint": { "role": "textbox", "name": "Password", "tag": "input", "attrs": { "type": "password" } }
+      },
+      "value": { "kind": "param", "param": "password" },
+      "risk": "safe"
+    },
+    {
+      "id": "submit_login",
+      "index": 3,
+      "action": "click",
+      "target": {
+        "description": "the Log In button",
+        "candidates": [
+          { "strategy": "role_name", "role": "button", "name": "Log In", "name_match": "exact", "confidence": 0.95 },
+          { "strategy": "dom_path", "raw": "input[type='submit']", "confidence": 0.3 }
+        ],
+        "fingerprint": { "role": "button", "name": "Log In", "tag": "input", "attrs": { "type": "submit" } }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "the member is logged in and looking at their accounts",
+        "assertions": [{ "kind": "text_present", "value": "Accounts Overview" }]
+      },
+      "recoverables": [
+        {
+          "id": "maintenance_notice",
+          "detect": [{ "kind": "text_present", "value": "Scheduled Maintenance" }],
+          "remedy": "dismiss",
+          "dismiss_target": {
+            "description": "the Continue to Account button on the maintenance notice",
+            "candidates": [
+              { "strategy": "role_name", "role": "button", "name": "Continue to Account", "name_match": "exact", "confidence": 0.9 }
+            ],
+            "fingerprint": { "role": "button", "name": "Continue to Account", "tag": "button" }
+          },
+          "max_attempts": 2
+        }
+      ]
+    },
+    {
+      "id": "open_activity",
+      "index": 4,
+      "action": "navigate",
+      "value": {
+        "kind": "literal",
+        "literal": "http://localhost:8080/parabank/activity.htm?id={{account_id}}"
+      },
+      "risk": "safe",
+      "description": "Open the account's activity page. The id is bound from a parameter, not frozen from the recording."
+    }
+  ],
+  "final_checkpoint": {
+    "description": "the account details for {{account_id}} are on screen",
+    "assertions": [
+      { "kind": "text_present", "value": "Account Details" },
+      { "kind": "text_present", "value": "{{account_id}}" }
+    ]
+  },
+  "known_outcomes": [
+    {
+      "code": "ACCOUNT_NOT_FOUND",
+      "description": "The account does not exist, or does not belong to this member. This is an answer, not a failure: the caller asked about an account and the bank said there is no such account.",
+      "detect": [{ "kind": "text_present", "value": "does not exist" }],
+      "terminal": true
+    },
+    {
+      "code": "NO_TRANSACTIONS",
+      "description": "The account exists but has no activity in the period shown.",
+      "detect": [
+        { "kind": "text_present", "value": "Account Details" },
+        { "kind": "text_present", "value": "No transactions found" }
+      ],
+      "terminal": true
+    }
+  ],
+  "provenance": {
+    "recorded_at": "2026-08-15T09:00:00+00:00",
+    "run_id": "handwritten-0001",
+    "goal": "Read the balance and recent activity of a member's account",
+    "model": null,
+    "notes": "Hand-written to establish the replay thread before the discovery loop existed. Kept because it is the fixture-mode example in the README and exercises rungs 1, 2 and 4."
+  },
+  "approval": "approved"
+}

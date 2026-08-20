@@ -1,0 +1,46 @@
+# Allowlist. Enforced inside the driver, at a single choke point, so discovery and
+# replay both pass through it and neither can bypass it.
+#
+# Semantics: FAIL CLOSED. A request is permitted only if it matches an entry in
+# `domains` AND its path matches `paths.allow` AND it does not match `paths.deny`.
+# Anything not explicitly permitted is denied.
+version: 1
+
+# Host + port pairs the driver may navigate to. Scheme is checked separately.
+domains:
+  - host: localhost
+    ports: [8080]
+    schemes: [http]
+  - host: 127.0.0.1
+    ports: [8080]
+    schemes: [http]
+  # Public fallback instance, used only when local Docker is unavailable.
+  - host: parabank.parasoft.com
+    ports: [80, 443]
+    schemes: [http, https]
+
+paths:
+  # Regexes matched against the URL path after matrix parameters (``;jsessionid=``)
+  # are stripped. Live ParaBank puts the session in the path; that is still the
+  # same page.
+  allow:
+    # The whole application: HTML, static assets, and the REST proxy.
+    # New pages and endpoints do not need a new line here.
+    - "^/parabank(/|$)"
+  # Deny wins over allow.
+  deny:
+    # The admin console can reconfigure or wipe the running application. No
+    # automated capability has a legitimate reason to reach it.
+    - "^/parabank/admin\\.htm$"
+    - "^/parabank/db\\.htm$"
+
+# Action types the driver may perform at all. An action type absent from this
+# list is denied even on an allowed URL.
+actions:
+  allow:
+    - navigate
+    - click
+    - type
+    - select
+    - read
+    - wait_for

@@ -1,0 +1,770 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "parabank.log_as_member_accounts",
+  "version": 1,
+  "name": "Log in as the member. On Accounts Overview, stay on that page and read only the ",
+  "description": "Discovered from the goal: Log in as the member. On Accounts Overview, stay on that page and read only the first 3 rows of the accounts table: for each of those 3 rows, read the account number and the Balance. Do not click into an account. Do not read more than 3 accounts. Then done.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "https://parabank.parasoft.com/parabank/index.htm",
+    "app_fingerprint": {
+      "app_name": "ParaBank",
+      "title": "ParaBank | Welcome | Online Banking",
+      "landmark_names": [
+        "bodyPanel",
+        "footerPanel",
+        "footermainPanel",
+        "headerPanel",
+        "leftPanel",
+        "loginPanel",
+        "mainPanel",
+        "rightPanel",
+        "topPanel"
+      ]
+    }
+  },
+  "params": [
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Password textbox in login during discovery (type).",
+      "sensitive": true
+    },
+    {
+      "name": "username",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Username textbox in login during discovery (type).",
+      "sensitive": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "account_balance_available_amount",
+      "type": "integer",
+      "description": "Read from the Account cell in the first row in accountTable during discovery.",
+      "extract": {
+        "description": "the Account cell in the first row in accountTable",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "cell",
+            "name": "12345",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Account"
+            },
+            "nth": 0,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "12345",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "5994471abb01"
+        }
+      },
+      "transform": "text",
+      "required": false,
+      "sensitive": false
+    },
+    {
+      "name": "balance",
+      "type": "currency",
+      "description": "Read from the Balance* cell in the first row in accountTable during discovery.",
+      "extract": {
+        "description": "the Balance* cell in the first row in accountTable",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Balance*"
+            },
+            "nth": 0,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "-$2300.00",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "263c9254f500"
+        }
+      },
+      "transform": "currency",
+      "required": false,
+      "sensitive": false
+    },
+    {
+      "name": "12345_2300_00_0_00",
+      "type": "integer",
+      "description": "Read from the Account link in row 2 in accountTable during discovery.",
+      "extract": {
+        "description": "the Account link in row 2 in accountTable",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "12456",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Account"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "12456",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "a3c0ebdd3a4b"
+        }
+      },
+      "transform": "text",
+      "required": false,
+      "sensitive": false
+    },
+    {
+      "name": "balance_2",
+      "type": "currency",
+      "description": "Read from the Balance* cell in row 2 in accountTable during discovery.",
+      "extract": {
+        "description": "the Balance* cell in row 2 in accountTable",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Balance*"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "$10.45",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "bacc1d722d58"
+        }
+      },
+      "transform": "currency",
+      "required": false,
+      "sensitive": false
+    },
+    {
+      "name": "12456_10_45_10_45",
+      "type": "integer",
+      "description": "Read from the Account link in row 3 in accountTable during discovery.",
+      "extract": {
+        "description": "the Account link in row 3 in accountTable",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "12567",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Account"
+            },
+            "nth": 2,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "12567",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "3af9e3f2e523"
+        }
+      },
+      "transform": "text",
+      "required": false,
+      "sensitive": false
+    },
+    {
+      "name": "balance_3",
+      "type": "currency",
+      "description": "Read from the Balance* cell in row 3 in accountTable during discovery.",
+      "extract": {
+        "description": "the Balance* cell in row 3 in accountTable",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Balance*"
+            },
+            "nth": 2,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "$100.00",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "e8abb178d9cb"
+        }
+      },
+      "transform": "currency",
+      "required": false,
+      "sensitive": false
+    }
+  ],
+  "steps": [
+    {
+      "id": "s0_type_username",
+      "index": 0,
+      "action": "type",
+      "target": {
+        "description": "the Username textbox in login",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Username",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "login",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='username']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Username",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "username",
+            "id": ""
+          },
+          "text_hash": "e3b89e9d33f8"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "username"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the supplied username into the login field."
+    },
+    {
+      "id": "s1_type_password",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Password textbox in login",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Password",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "login",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='password']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Password",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "password",
+            "name": "password",
+            "id": ""
+          },
+          "text_hash": "e7cf3ef4f17c"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the supplied password into the login form before submitting."
+    },
+    {
+      "id": "s2_click_log_in",
+      "index": 2,
+      "action": "click",
+      "target": {
+        "description": "the Log In button in login",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Log In",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "login",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Log In",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2ded4a3ee653"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "URL changes to /parabank/overview.htm and the page shows an accounts table with account numbers and balances",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "overview\\.htm"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Log In button to submit credentials and reach the Accounts Overview page."
+    },
+    {
+      "id": "s3_read_12345",
+      "index": 3,
+      "action": "read",
+      "target": {
+        "description": "the Account cell in the first row in accountTable",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "cell",
+            "name": "12345",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Account"
+            },
+            "nth": 0,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "12345",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "5994471abb01"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "cell with text \"12345\" is visible on the page",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "12345"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Read the first account number cell to capture account [REDACTED:account_number] and its balance"
+    },
+    {
+      "id": "s4_read_2300_00",
+      "index": 4,
+      "action": "read",
+      "target": {
+        "description": "the Balance* cell in the first row in accountTable",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Balance*"
+            },
+            "nth": 0,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "-$2300.00",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "263c9254f500"
+        }
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Read the Balance cell for the first account row to capture its balance."
+    },
+    {
+      "id": "s5_read_12456",
+      "index": 5,
+      "action": "read",
+      "target": {
+        "description": "the Account link in row 2 in accountTable",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "12456",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Account"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "12456",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "a3c0ebdd3a4b"
+        }
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Read the account number of the second row in the accounts table."
+    },
+    {
+      "id": "s6_read_10_45",
+      "index": 6,
+      "action": "read",
+      "target": {
+        "description": "the Balance* cell in row 2 in accountTable",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Balance*"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "$10.45",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "bacc1d722d58"
+        }
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Read the Balance value for the second account row."
+    },
+    {
+      "id": "s7_read_12567",
+      "index": 7,
+      "action": "read",
+      "target": {
+        "description": "the Account link in row 3 in accountTable",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "12567",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Account"
+            },
+            "nth": 2,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "12567",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "3af9e3f2e523"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "element 51 text is \"12567\"",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "12567"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Read the account number of the third row in the accounts table."
+    },
+    {
+      "id": "s8_read_100_00",
+      "index": 8,
+      "action": "read",
+      "target": {
+        "description": "the Balance* cell in row 3 in accountTable",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "within": "accountTable",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Balance*"
+            },
+            "nth": 2,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "name": "$100.00",
+          "tag": "td",
+          "attrs": {
+            "tag": "td",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "e8abb178d9cb"
+        }
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Read the Balance* cell for the third account row to complete the required three rows."
+    }
+  ],
+  "final_checkpoint": {
+    "description": "the Accounts Overview page remains displayed and no further rows are read",
+    "assertions": [
+      {
+        "kind": "text_present",
+        "value": "Accounts Overview"
+      }
+    ]
+  },
+  "known_outcomes": [],
+  "provenance": {
+    "recorded_at": "2026-08-19T23:38:34.595689Z",
+    "run_id": "20260819T233525-8169b3",
+    "goal": "Log in as the member. On Accounts Overview, stay on that page and read only the first 3 rows of the accounts table: for each of those 3 rows, read the account number and the Balance. Do not click into an account. Do not read more than 3 accounts. Then done.",
+    "model": "groq/openai/gpt-oss-120b",
+    "app_fingerprint": {
+      "app_name": "ParaBank",
+      "title": "ParaBank | Accounts Overview",
+      "landmark_names": [
+        "accountTable",
+        "bodyPanel",
+        "footerPanel",
+        "footermainPanel",
+        "headerPanel",
+        "leftPanel",
+        "mainPanel",
+        "overviewAccountsApp",
+        "rightPanel",
+        "showError",
+        "showOverview",
+        "topPanel"
+      ]
+    },
+    "discovery_steps": 9
+  },
+  "approval": "draft"
+}

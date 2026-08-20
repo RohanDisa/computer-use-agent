@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "capability"
+version = "0.1.0"
+description = "Computer-use automation: LLM discovers, typed artifacts capture, deterministic replay executes."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "playwright>=1.44",
+    "PyYAML>=6.0",
+    "langgraph>=0.2.28",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+llm = [
+    "openai>=1.30",
+    "anthropic>=0.30",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-timeout>=2.3",
+]
+
+[project.scripts]
+capability = "capability.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["capability*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "live: requires a running ParaBank instance",
+    "llm: requires a configured LLM provider key",
+]

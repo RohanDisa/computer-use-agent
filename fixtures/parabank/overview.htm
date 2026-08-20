@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ParaBank | Accounts Overview</title>
+</head>
+<body>
+<div id="headerPanel">
+  <ul class="button">
+    <li class="home"><a href="index.htm">home</a></li>
+  </ul>
+</div>
+
+<div id="leftPanel">
+  <p class="heading">Account Services</p>
+  <ul class="services">
+    <li><a href="overview.htm">Accounts Overview</a></li>
+    <li><a href="openaccount.htm">Open New Account</a></li>
+    <li><a href="transfer.htm">Transfer Funds</a></li>
+    <li><a href="billpay.htm">Bill Pay</a></li>
+    <li><a href="findtrans.htm">Find Transactions</a></li>
+    <li><a href="updateprofile.htm">Update Contact Info</a></li>
+    <li><a href="logout.htm">Log Out</a></li>
+  </ul>
+</div>
+
+<div id="rightPanel">
+  <h1 class="title">Accounts Overview</h1>
+  <table id="accountTable" class="table">
+    <thead>
+      <tr><th>Account</th><th>Balance*</th><th>Available Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="activity.htm?id=13566">13566</a></td><td>$2,345.67</td><td>$2,345.67</td></tr>
+      <tr><td><a href="activity.htm?id=13677">13677</a></td><td>$100.00</td><td>$100.00</td></tr>
+      <tr><td><a href="activity.htm?id=13788">13788</a></td><td>$550.25</td><td>$550.25</td></tr>
+      <tr><td colspan="2"><b>Total</b></td><td><b>$2,995.92</b></td></tr>
+    </tbody>
+  </table>
+  <p><i>*Balance includes deposits that may not have cleared.</i></p>
+</div>
+
+<div id="footerPanel">
+  <p>ParaBank fixture &mdash; offline replay target.</p>
+</div>
+</body>
+</html>

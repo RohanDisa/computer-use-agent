@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  Offline stand-in for ParaBank's login page.
+
+  The markup deliberately copies the awkward parts of the real thing rather than
+  an idealised version: table-based form layout with no <label for>, the visible
+  field name sitting in the cell to the left, and submit buttons that are
+  <input type="submit"> carrying their text in a value attribute. Those are exactly
+  the cases that decide whether an accessibility-first target strategy actually
+  works on a legacy banking app, so a fixture that cleaned them up would be
+  testing the wrong thing.
+
+  The form uses GET because a static fixture server cannot handle POST. That puts
+  the password in the URL, which is unrealistic but useful: the redaction test has
+  a genuine secret in a genuine location to prove it scrubs.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ParaBank | Welcome | Online Banking</title>
+</head>
+<body>
+<div id="headerPanel">
+  <ul class="button">
+    <li class="home"><a href="index.htm">home</a></li>
+    <li><a href="about.htm">about</a></li>
+    <li><a href="contact.htm">contact</a></li>
+  </ul>
+</div>
+
+<div id="leftPanel">
+  <div id="loginPanel">
+    <h2>Customer Login</h2>
+    <form id="loginForm" action="overview.htm" method="get">
+      <table class="form">
+        <tr><td>Username</td><td><input type="text" name="username" value=""></td></tr>
+        <tr><td>Password</td><td><input type="password" name="password" value=""></td></tr>
+        <tr><td colspan="2"><input type="submit" class="button" value="Log In"></td></tr>
+      </table>
+    </form>
+    %%MESSAGE%%
+  </div>
+</div>
+
+<div id="rightPanel">
+  <h1 class="title">Welcome to ParaBank</h1>
+  <p>Experience the difference of online banking done right.</p>
+</div>
+
+<div id="footerPanel">
+  <p>ParaBank fixture &mdash; offline replay target. No real accounts exist here.</p>
+</div>
+</body>
+</html>
