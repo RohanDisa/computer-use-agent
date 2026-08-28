@@ -198,15 +198,11 @@ def classify(
         return Classification(error_class=ErrorClass.ESCALATE, detail=blocked)
 
     if isinstance(error, RiskBlocked):
-        # The risk gate re-derived risk from the live page and disagreed with the
-        # recorded level. That is a disagreement to hand to a human, not a crash --
-        # and it is the case the second evaluation exists to catch.
+        # Live policy blocked the click. Hand off; do not narrate a recorded/live mismatch.
+        reason = (error.reason or str(error)).strip().rstrip(".")
         return Classification(
             error_class=ErrorClass.ESCALATE,
-            detail=(
-                f"{error}. The recorded risk for this step was {step.risk.value}, but the "
-                "live policy classified it RISKY. Escalating rather than trusting the artifact."
-            ),
+            detail=f"Safety policy raised this as a risk, so I am handing it off. {reason}.",
         )
 
     # Ambiguous or exhausted resolution is something a person on the live session

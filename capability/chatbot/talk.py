@@ -192,7 +192,8 @@ def speak(result: dict) -> str:
                 "Say it again as super1 if you want me to finish it."
             )
         return (
-            "I have to stop here — this needs a person, and I will not push past the guardrail. "
+            "Safety policy raised this as a risk, so I am handing it off. "
+            "I will not click through it myself. "
             + WHAT_ELSE
         )
 
