@@ -1,0 +1,789 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "meridian.place_account_hold",
+  "version": 2,
+  "name": "Place account hold (Groq-discovered)",
+  "description": "Discovered from the goal: Sign on with operator_id super1 and password. Open Member Inquiry. Search member_number 101555, Select. Open Place Account Hold. Choose the share, reason LEGAL, notes as supplied, Continue, then confirm the hold. When the hold is confirmed, done. Do not open Settings. Use param_name for operator_id, password, member_number, share_id, reason, and notes.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "https://web-sample.interface-hiring.com/signon",
+    "app_fingerprint": {
+      "app_name": "Sign On - Meridian Core",
+      "title": "Sign On - Meridian Core",
+      "landmark_names": []
+    }
+  },
+  "params": [
+    {
+      "name": "member_number",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Value textbox in form during discovery (type).",
+      "sensitive": false,
+      "pattern": "\\d{5,}"
+    },
+    {
+      "name": "notes",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Notes textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "operator_id",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Operator ID textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Password textbox in form during discovery (type).",
+      "sensitive": true
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Reason Code combobox in form during discovery (select).",
+      "sensitive": false,
+      "pattern": "[A-Z_]{2,}"
+    },
+    {
+      "name": "share_id",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Share combobox in form during discovery (select).",
+      "sensitive": false
+    },
+    {
+      "name": "operator_role",
+      "type": "string",
+      "required": false,
+      "description": "teller or supervisor. Used by RoleGate, not typed into the form.",
+      "sensitive": false,
+      "default": ""
+    }
+  ],
+  "outputs": [],
+  "steps": [
+    {
+      "id": "s0_type_operator_id",
+      "index": 0,
+      "action": "type",
+      "target": {
+        "description": "the Operator ID textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Operator ID",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='operator']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Operator ID",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "operator",
+            "id": ""
+          },
+          "text_hash": "15497d78a1c0"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "operator_id"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Operator ID textbox contains 'super1'",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "{{operator_id}}"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the operator ID into the Operator ID textbox"
+    },
+    {
+      "id": "s1_type_password",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Password textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Password",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='password']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Password",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "password",
+            "name": "password",
+            "id": ""
+          },
+          "text_hash": "e7cf3ef4f17c"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Main Menu screen appears showing options like Member Inquiry",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Main Menu"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the password to sign on"
+    },
+    {
+      "id": "s2_click_sign_on",
+      "index": 2,
+      "action": "click",
+      "target": {
+        "description": "the Sign On button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Sign On",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Sign On",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2b439550cc9b"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Status cell shows 'SIGNED ON' and the main menu with a Member Inquiry option is displayed",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "SIGNED ON"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Sign On button to submit credentials and sign in."
+    },
+    {
+      "id": "s3_click_place_account_hold",
+      "index": 3,
+      "action": "click",
+      "target": {
+        "description": "the Member Inquiry / Selection link in row 4",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Place Account Hold",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Member Inquiry / Selection"
+            },
+            "nth": 3,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Place Account Hold",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "4d783a394add"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member Inquiry screen appears with a field to enter member number",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Member Inquiry"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Place Account Hold link to start the hold workflow"
+    },
+    {
+      "id": "s4_type_member_number",
+      "index": 4,
+      "action": "type",
+      "target": {
+        "description": "the Value textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Value",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='q']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Value",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "q",
+            "id": ""
+          },
+          "text_hash": "8e37953d23da"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "member_number"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the member number to search for the member before proceeding to place a hold."
+    },
+    {
+      "id": "s5_click_search",
+      "index": 5,
+      "action": "click",
+      "target": {
+        "description": "the Search button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Search",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Search",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "49c266baaaa7"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "The page shows a link or button labeled \"Place Account Hold\" for the member",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "members"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Search button to retrieve the member and proceed to the hold options."
+    },
+    {
+      "id": "s6_click_select",
+      "index": 6,
+      "action": "click",
+      "target": {
+        "description": "the Select link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Select",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Select",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2a78025de6aa"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "URL changes to a hold page (e.g., contains 'hold') and the page shows a form to place an account hold",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "hold"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Select the member from the search results to proceed to the hold screen."
+    },
+    {
+      "id": "s7_select_share_id",
+      "index": 7,
+      "action": "select",
+      "target": {
+        "description": "the Share combobox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "combobox",
+            "name": "Share",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "combobox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "select[name='share']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "combobox",
+          "name": "Share",
+          "tag": "select",
+          "attrs": {
+            "tag": "select",
+            "type": "",
+            "name": "share",
+            "id": ""
+          },
+          "text_hash": "e6928b5ec269"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "share_id"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Share combobox displays \"101555-S0001-3\"",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "{{share_id}}"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Select the specific share for the hold"
+    },
+    {
+      "id": "s8_select_reason",
+      "index": 8,
+      "action": "select",
+      "target": {
+        "description": "the Reason Code combobox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "combobox",
+            "name": "Reason Code",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "combobox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "select[name='reason']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "combobox",
+          "name": "Reason Code",
+          "tag": "select",
+          "attrs": {
+            "tag": "select",
+            "type": "",
+            "name": "reason",
+            "id": ""
+          },
+          "text_hash": "c1cc9b28bae6"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "reason"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Reason Code combobox displays LEGAL",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Reason Code"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Select the Reason Code as LEGAL before entering notes and continuing."
+    },
+    {
+      "id": "s9_type_notes",
+      "index": 9,
+      "action": "type",
+      "target": {
+        "description": "the Notes textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Notes",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='notes']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Notes",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "notes",
+            "id": ""
+          },
+          "text_hash": "8a7525b1492f"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "notes"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the supplied notes for the hold before continuing."
+    },
+    {
+      "id": "s10_click_continue",
+      "index": 10,
+      "action": "click",
+      "target": {
+        "description": "the Continue button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Continue",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Continue",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "31fbef162594"
+        }
+      },
+      "risk": "risky",
+      "checkpoint": {
+        "description": "the page shows a confirmation message indicating the hold was placed (e.g., \"Hold Confirmed\" or similar)",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "review"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click Continue to submit the hold details and reach the confirmation screen."
+    },
+    {
+      "id": "s11_click_apply_hold",
+      "index": 11,
+      "action": "click",
+      "target": {
+        "description": "the Member: button in row 3 in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Apply Hold",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Member:"
+            },
+            "nth": 0,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Apply Hold",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "c99dfe7f16ce"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "The page displays a confirmation message indicating the account hold was applied, such as 'Account Hold Confirmed' or similar.",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "post"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Confirm the hold by clicking Apply Hold button."
+    }
+  ],
+  "final_checkpoint": {
+    "description": "the page shows the confirmation text 'ACCOUNT HOLD APPLIED' with a confirmation number",
+    "assertions": [
+      {
+        "kind": "text_present",
+        "value": "ACCOUNT HOLD APPLIED"
+      }
+    ]
+  },
+  "known_outcomes": [
+    {
+      "code": "INVALID_CREDENTIALS",
+      "description": "Operator ID or password was not accepted.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Invalid operator ID or password"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member matched the search, or the record could not be located.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "No member records matched"
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "provenance": {
+    "recorded_at": "2026-08-28T13:14:04.398735Z",
+    "run_id": "20260828T131158-23ed7d",
+    "goal": "Sign on with operator_id super1 and password. Open Member Inquiry. Search member_number 101555, Select. Open Place Account Hold. Choose the share, reason LEGAL, notes as supplied, Continue, then confirm the hold. When the hold is confirmed, done. Do not open Settings. Use param_name for operator_id, password, member_number, share_id, reason, and notes.",
+    "model": "groq/openai/gpt-oss-120b",
+    "app_fingerprint": {
+      "app_name": "Hold Applied - Meridian Core",
+      "title": "Hold Applied - Meridian Core",
+      "landmark_names": []
+    },
+    "discovery_steps": 12
+  },
+  "approval": "draft"
+}

@@ -1,0 +1,533 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "meridian.member_inquiry",
+  "version": 2,
+  "name": "Member inquiry by last name (Groq-discovered)",
+  "description": "Discovered from the goal: Sign on with the supplied operator_id and password. Open Member Inquiry. Change Search by to last name (name), type last_name Johnson, Search, select the matching member. When the member record for Johnson is on screen, done. Do not transfer, hold, open a share, or open Settings. When typing Johnson set param_name to last_name.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "https://web-sample.interface-hiring.com/signon",
+    "app_fingerprint": {
+      "app_name": "Sign On - Meridian Core",
+      "title": "Sign On - Meridian Core",
+      "landmark_names": []
+    }
+  },
+  "params": [
+    {
+      "name": "last_name",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Value textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "operator_id",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Operator ID textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Password textbox in form during discovery (type).",
+      "sensitive": true
+    }
+  ],
+  "outputs": [],
+  "steps": [
+    {
+      "id": "s0_type_operator_id",
+      "index": 0,
+      "action": "type",
+      "target": {
+        "description": "the Operator ID textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Operator ID",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='operator']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Operator ID",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "operator",
+            "id": ""
+          },
+          "text_hash": "15497d78a1c0"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "operator_id"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Operator ID textbox contains \"teller1\"",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "{{operator_id}}"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the supplied operator ID into the Operator ID textbox."
+    },
+    {
+      "id": "s1_type_password",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Password textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Password",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='password']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Password",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "password",
+            "name": "password",
+            "id": ""
+          },
+          "text_hash": "e7cf3ef4f17c"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Password textbox is filled (masked) and ready for Sign On",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Sign On"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the supplied password into the Password field before signing on."
+    },
+    {
+      "id": "s2_click_sign_on",
+      "index": 2,
+      "action": "click",
+      "target": {
+        "description": "the Sign On button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Sign On",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Sign On",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2b439550cc9b"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Main Menu screen is displayed with options such as Member Inquiry",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Main Menu"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Sign On button to submit credentials and proceed to the main menu."
+    },
+    {
+      "id": "s3_click_member_inquiry",
+      "index": 3,
+      "action": "click",
+      "target": {
+        "description": "the MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds link in row 2",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Member Inquiry",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Member Inquiry",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "4bfb88130082"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member Inquiry screen is displayed with search fields and options",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Member Inquiry"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Member Inquiry link to open the member search screen."
+    },
+    {
+      "id": "s4_select_search_by",
+      "index": 4,
+      "action": "select",
+      "target": {
+        "description": "the Search by combobox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "combobox",
+            "name": "Search by",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "combobox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "select[name='by']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "combobox",
+          "name": "Search by",
+          "tag": "select",
+          "attrs": {
+            "tag": "select",
+            "type": "",
+            "name": "by",
+            "id": ""
+          },
+          "text_hash": "277218c1f802"
+        }
+      },
+      "value": {
+        "kind": "literal",
+        "literal": "Last Name"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "The 'Search by' combobox now displays 'Last Name'",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Search by"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Select the search mode to last name before entering the name"
+    },
+    {
+      "id": "s5_type_last_name",
+      "index": 5,
+      "action": "type",
+      "target": {
+        "description": "the Value textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Value",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='q']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Value",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "q",
+            "id": ""
+          },
+          "text_hash": "8e37953d23da"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "last_name"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Type the last name Johnson into the Value textbox and then search for the member."
+    },
+    {
+      "id": "s6_click_search",
+      "index": 6,
+      "action": "click",
+      "target": {
+        "description": "the Search button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Search",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Search",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "49c266baaaa7"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member record page appears showing a member with last name Johnson (e.g., heading or details containing 'Johnson')",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "{{last_name}}"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Search button to retrieve the member record for the typed last name Johnson."
+    },
+    {
+      "id": "s7_click_select",
+      "index": 7,
+      "action": "click",
+      "target": {
+        "description": "the Select link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Select",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Select",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2a78025de6aa"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "The screen shows the member record for Johnson, Katherine (e.g., heading or details with the name Johnson)",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "102777"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Select link for the found member Johnson to open the member record screen."
+    }
+  ],
+  "final_checkpoint": {
+    "description": "page title contains 'Member Record' and the Name field shows 'Johnson'",
+    "assertions": [
+      {
+        "kind": "text_present",
+        "value": "Member Record"
+      }
+    ]
+  },
+  "known_outcomes": [
+    {
+      "code": "INVALID_CREDENTIALS",
+      "description": "Operator ID or password was not accepted.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Invalid operator ID or password"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member matched the search, or the record could not be located.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "No member records matched"
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "provenance": {
+    "recorded_at": "2026-08-28T13:01:32.646584Z",
+    "run_id": "20260828T130035-a5036d",
+    "goal": "Sign on with the supplied operator_id and password. Open Member Inquiry. Change Search by to last name (name), type last_name Johnson, Search, select the matching member. When the member record for Johnson is on screen, done. Do not transfer, hold, open a share, or open Settings. When typing Johnson set param_name to last_name.",
+    "model": "groq/openai/gpt-oss-120b",
+    "app_fingerprint": {
+      "app_name": "Member Record - Meridian Core",
+      "title": "Member Record - Meridian Core",
+      "landmark_names": []
+    },
+    "discovery_steps": 8
+  },
+  "approval": "draft"
+}

@@ -122,6 +122,8 @@ def discover(
     trace: bool = True,
     echo: bool = False,
     run_id: str | None = None,
+    allowlist_path: str | Path | None = None,
+    risk_policy_path: str | Path | None = None,
 ) -> DiscoveryResult:
     """Explore once, under the same guardrails replay runs under, and record what worked."""
     from ..drivers.web_playwright import WebPlaywrightDriver
@@ -139,8 +141,9 @@ def discover(
     if base_url:
         entry_url = _rebase(entry_url, base_url)
 
-    allowlist = Allowlist.load() if safety else None
-    if allowlist is not None:
+    allowlist = None
+    if safety:
+        allowlist = Allowlist.load(allowlist_path) if allowlist_path else Allowlist.load()
         allowlist = allowlist.widen(entry_url, "entry point supplied for this discovery run")
     redactor = Redactor.load() if safety else Redactor.disabled()
     for key, value in params.items():
@@ -149,7 +152,9 @@ def discover(
 
     capture = EvidenceCapture(run_dir, redactor=redactor)
     logger = RunLogger(run_dir, redactor=redactor, echo=echo)
-    policy = RiskPolicy.load()
+    policy = (
+        RiskPolicy.load(risk_policy_path) if risk_policy_path else RiskPolicy.load()
+    )
 
     gates = list(extra_gates)
     if escalator is not None:

@@ -232,6 +232,8 @@ def cmd_discover(args: argparse.Namespace) -> int:
             escalator=_escalator(args),
             safety=not args.no_safety,
             echo=args.verbose,
+            allowlist_path=getattr(args, "allowlist", None),
+            risk_policy_path=getattr(args, "risk_policy", None),
         )
     except CapabilityError as exc:
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)

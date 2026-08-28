@@ -1,0 +1,762 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "meridian.open_new_share",
+  "version": 2,
+  "name": "Open new share (Groq-discovered)",
+  "description": "Discovered from the goal: Sign on with operator_id and password. Open Member Inquiry. Search member_number 102777, Select. Open Open New Share. Choose share_type MMKT, deposit 5, Continue, then confirm/open the share. When a new share confirmation is visible, done. Do not transfer or place a hold. Use param_name for operator_id, password, member_number, share_type, and deposit.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "https://web-sample.interface-hiring.com/signon",
+    "app_fingerprint": {
+      "app_name": "Sign On - Meridian Core",
+      "title": "Sign On - Meridian Core",
+      "landmark_names": []
+    }
+  },
+  "params": [
+    {
+      "name": "deposit",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Initial Deposit textbox in form during discovery (type).",
+      "sensitive": false,
+      "pattern": "\\d{1,}"
+    },
+    {
+      "name": "member_number",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Value textbox in form during discovery (type).",
+      "sensitive": false,
+      "pattern": "\\d{5,}"
+    },
+    {
+      "name": "operator_id",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Operator ID textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Password textbox in form during discovery (type).",
+      "sensitive": true
+    },
+    {
+      "name": "share_type",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Share Type combobox in form during discovery (select).",
+      "sensitive": false,
+      "pattern": "[A-Z_]{2,}"
+    }
+  ],
+  "outputs": [],
+  "steps": [
+    {
+      "id": "s0_type_operator_id",
+      "index": 0,
+      "action": "type",
+      "target": {
+        "description": "the Operator ID textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Operator ID",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='operator']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Operator ID",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "operator",
+            "id": ""
+          },
+          "text_hash": "15497d78a1c0"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "operator_id"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Operator ID textbox contains the entered operator_id",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Operator ID"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the operator ID into the Operator ID textbox"
+    },
+    {
+      "id": "s1_type_password",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Password textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Password",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='password']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Password",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "password",
+            "name": "password",
+            "id": ""
+          },
+          "text_hash": "e7cf3ef4f17c"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Password textbox contains 'password'",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "{{password}}"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the password for the operator to sign on."
+    },
+    {
+      "id": "s2_click_sign_on",
+      "index": 2,
+      "action": "click",
+      "target": {
+        "description": "the Sign On button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Sign On",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Sign On",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2b439550cc9b"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Main Menu screen is displayed with heading \"MAIN MENU\" or similar indicating successful sign‑on",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "MAIN MENU"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click Sign On to log in and reach the main menu screen."
+    },
+    {
+      "id": "s3_click_member_inquiry",
+      "index": 3,
+      "action": "click",
+      "target": {
+        "description": "the MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds link in row 2",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Member Inquiry",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Member Inquiry",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "4bfb88130082"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member Inquiry screen appears with a field to enter member number",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Member Inquiry"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Member Inquiry link to go to the member search screen."
+    },
+    {
+      "id": "s4_type_member_number",
+      "index": 4,
+      "action": "type",
+      "target": {
+        "description": "the Value textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Value",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='q']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Value",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "q",
+            "id": ""
+          },
+          "text_hash": "8e37953d23da"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "member_number"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the member number to search for the member record"
+    },
+    {
+      "id": "s5_click_search",
+      "index": 5,
+      "action": "click",
+      "target": {
+        "description": "the Search button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Search",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Search",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "49c266baaaa7"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member details page is displayed with options such as 'Open New Share' visible",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "members"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Search for the member to proceed to member details screen."
+    },
+    {
+      "id": "s6_click_select",
+      "index": 6,
+      "action": "click",
+      "target": {
+        "description": "the Select link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Select",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Select",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2a78025de6aa"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "The page displays options for the member, including a link or button labeled \"Open New Share\"",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Open New Share"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Select the member to proceed to member detail screen."
+    },
+    {
+      "id": "s7_click_open_new_share",
+      "index": 7,
+      "action": "click",
+      "target": {
+        "description": "the Open New Share link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Open New Share",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "label",
+            "name_match": "exact",
+            "label": "Funds Transfer",
+            "confidence": 0.85,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Open New Share",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "6e5b38056533"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "A share opening form is displayed with fields for Share Type and Deposit amount",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Share Type"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Open New Share link to start the share creation process for the member."
+    },
+    {
+      "id": "s8_select_share_type",
+      "index": 8,
+      "action": "select",
+      "target": {
+        "description": "the Share Type combobox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "combobox",
+            "name": "Share Type",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "combobox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "select[name='type']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "combobox",
+          "name": "Share Type",
+          "tag": "select",
+          "attrs": {
+            "tag": "select",
+            "type": "",
+            "name": "type",
+            "id": ""
+          },
+          "text_hash": "beecbd32ebc6"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "share_type"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Select the share type MMKT in the Share Type combobox."
+    },
+    {
+      "id": "s9_type_deposit",
+      "index": 9,
+      "action": "type",
+      "target": {
+        "description": "the Initial Deposit textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Initial Deposit",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='deposit']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Initial Deposit",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "deposit",
+            "id": ""
+          },
+          "text_hash": "024eac0d83c4"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "deposit"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Initial Deposit textbox contains '5'",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Initial Deposit"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the initial deposit amount before continuing."
+    },
+    {
+      "id": "s10_click_continue",
+      "index": 10,
+      "action": "click",
+      "target": {
+        "description": "the Continue button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Continue",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Continue",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "31fbef162594"
+        }
+      },
+      "risk": "risky",
+      "checkpoint": {
+        "description": "a confirmation message or page indicating the new share has been opened is displayed",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "review"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click Continue to submit the new share request and view the confirmation page."
+    },
+    {
+      "id": "s11_click_open_share",
+      "index": 11,
+      "action": "click",
+      "target": {
+        "description": "the Member: button in row 3 in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Open Share",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Member:"
+            },
+            "nth": 0,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Open Share",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "febb1bcab3ef"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "the page shows a confirmation message indicating the new share was opened",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "post"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Open Share button to confirm and create the new share."
+    }
+  ],
+  "final_checkpoint": {
+    "description": "the page shows heading \"SHARE OPENED\" and confirmation details",
+    "assertions": [
+      {
+        "kind": "text_present",
+        "value": "SHARE OPENED"
+      }
+    ]
+  },
+  "known_outcomes": [
+    {
+      "code": "INVALID_CREDENTIALS",
+      "description": "Operator ID or password was not accepted.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Invalid operator ID or password"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member matched the search, or the record could not be located.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "No member records matched"
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "provenance": {
+    "recorded_at": "2026-08-28T13:10:08.163133Z",
+    "run_id": "20260828T130831-40744b",
+    "goal": "Sign on with operator_id and password. Open Member Inquiry. Search member_number 102777, Select. Open Open New Share. Choose share_type MMKT, deposit 5, Continue, then confirm/open the share. When a new share confirmation is visible, done. Do not transfer or place a hold. Use param_name for operator_id, password, member_number, share_type, and deposit.",
+    "model": "groq/openai/gpt-oss-120b",
+    "app_fingerprint": {
+      "app_name": "Share Opened - Meridian Core",
+      "title": "Share Opened - Meridian Core",
+      "landmark_names": []
+    },
+    "discovery_steps": 12
+  },
+  "approval": "draft"
+}

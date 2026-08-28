@@ -1,0 +1,832 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "meridian.transfer_funds",
+  "version": 2,
+  "name": "Transfer funds (Groq-discovered)",
+  "description": "Discovered from the goal: Sign on with operator_id and password. Open Member Inquiry. Search member_number 100987 by number, Select. Open Funds Transfer. Set From to from_share 100987-S0001, To to to_share 100987-MMKT-3, Amount to amount 1, Memo to memo. Continue, then Post Transfer. When you see TRANSFER POSTED or a transfer confirmation, done. Do not place a hold or open Settings. Use param_name for operator_id, password, member_number, from_share, to_share, amount, and memo.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "https://web-sample.interface-hiring.com/signon",
+    "app_fingerprint": {
+      "app_name": "Sign On - Meridian Core",
+      "title": "Sign On - Meridian Core",
+      "landmark_names": []
+    }
+  },
+  "params": [
+    {
+      "name": "amount",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Amount textbox in form during discovery (type).",
+      "sensitive": false,
+      "pattern": "\\d{1,}"
+    },
+    {
+      "name": "member_number",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Value textbox in form during discovery (type).",
+      "sensitive": false,
+      "pattern": "\\d{5,}"
+    },
+    {
+      "name": "memo",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Memo textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "operator_id",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Operator ID textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Password textbox in form during discovery (type).",
+      "sensitive": true
+    },
+    {
+      "name": "to_share",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the To Share combobox in form during discovery (select).",
+      "sensitive": false
+    },
+    {
+      "name": "from_share",
+      "type": "string",
+      "required": false,
+      "description": "Source share id. Unused if discovery left the default From share.",
+      "sensitive": false,
+      "default": ""
+    }
+  ],
+  "outputs": [],
+  "steps": [
+    {
+      "id": "s0_type_operator_id",
+      "index": 0,
+      "action": "type",
+      "target": {
+        "description": "the Operator ID textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Operator ID",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='operator']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Operator ID",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "operator",
+            "id": ""
+          },
+          "text_hash": "15497d78a1c0"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "operator_id"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Operator ID textbox contains 'teller1'",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "{{operator_id}}"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the operator ID into the Operator ID textbox"
+    },
+    {
+      "id": "s1_type_password",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Password textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Password",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='password']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Password",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "password",
+            "name": "password",
+            "id": ""
+          },
+          "text_hash": "e7cf3ef4f17c"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the operator password to enable sign on"
+    },
+    {
+      "id": "s2_click_sign_on",
+      "index": 2,
+      "action": "click",
+      "target": {
+        "description": "the Sign On button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Sign On",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Sign On",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2b439550cc9b"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Main Menu screen appears showing options such as 'Member Inquiry'",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Member Inquiry"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Sign On button to submit credentials and enter the main menu."
+    },
+    {
+      "id": "s3_click_member_inquiry",
+      "index": 3,
+      "action": "click",
+      "target": {
+        "description": "the MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds link in row 2",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Member Inquiry",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Member Inquiry",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "4bfb88130082"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member Inquiry screen is displayed with a field to enter member number",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Member Inquiry"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Member Inquiry link to start searching for the member number."
+    },
+    {
+      "id": "s4_type_member_number",
+      "index": 4,
+      "action": "type",
+      "target": {
+        "description": "the Value textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Value",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='q']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Value",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "q",
+            "id": ""
+          },
+          "text_hash": "8e37953d23da"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "member_number"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the member number to search for the member, then click Search to view member details."
+    },
+    {
+      "id": "s5_click_search",
+      "index": 5,
+      "action": "click",
+      "target": {
+        "description": "the Search button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Search",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Search",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "49c266baaaa7"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member details page appears showing member 100987 and a list of share accounts with selectable options",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "members"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click Search to retrieve member and proceed to select the member for funds transfer."
+    },
+    {
+      "id": "s6_click_select",
+      "index": 6,
+      "action": "click",
+      "target": {
+        "description": "the Select link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Select",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Select",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2a78025de6aa"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member details page loads showing options including a Funds Transfer link or button",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Funds Transfer"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Select link for the member to proceed to member details where Funds Transfer can be opened."
+    },
+    {
+      "id": "s7_click_funds_transfer",
+      "index": 7,
+      "action": "click",
+      "target": {
+        "description": "the Funds Transfer link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Funds Transfer",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "label",
+            "name_match": "exact",
+            "label": "ACTIONS",
+            "confidence": 0.85,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Funds Transfer",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "8f92841fbedf"
+        }
+      },
+      "risk": "risky",
+      "checkpoint": {
+        "description": "Funds Transfer form is displayed with input fields for From Share, To Share, Amount, and Memo",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Funds Transfer"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Funds Transfer link to open the transfer form for the selected member."
+    },
+    {
+      "id": "s8_select_to_share",
+      "index": 8,
+      "action": "select",
+      "target": {
+        "description": "the To Share combobox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "combobox",
+            "name": "To Share",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "combobox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "select[name='to']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "combobox",
+          "name": "To Share",
+          "tag": "select",
+          "attrs": {
+            "tag": "select",
+            "type": "",
+            "name": "to",
+            "id": ""
+          },
+          "text_hash": "d28331a18754"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "to_share"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "the To Share combobox value is 100987-MMKT-3",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "To Share"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Select the destination share for the transfer"
+    },
+    {
+      "id": "s9_type_amount",
+      "index": 9,
+      "action": "type",
+      "target": {
+        "description": "the Amount textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Amount",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='amount']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Amount",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "amount",
+            "id": ""
+          },
+          "text_hash": "49e96d7cdf58"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "amount"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the transfer amount as provided."
+    },
+    {
+      "id": "s10_type_memo",
+      "index": 10,
+      "action": "type",
+      "target": {
+        "description": "the Memo textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Memo",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='memo']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Memo",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "memo",
+            "id": ""
+          },
+          "text_hash": "64cecb8a6ef3"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "memo"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Fill in the memo field before continuing the transfer"
+    },
+    {
+      "id": "s11_click_continue",
+      "index": 11,
+      "action": "click",
+      "target": {
+        "description": "the Continue button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Continue",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Continue",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "31fbef162594"
+        }
+      },
+      "risk": "risky",
+      "checkpoint": {
+        "description": "the page displays a button labeled \"Post Transfer\" (or a transfer summary) indicating the next step",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "review"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click Continue to proceed to the transfer confirmation step."
+    },
+    {
+      "id": "s12_click_post_transfer",
+      "index": 12,
+      "action": "click",
+      "target": {
+        "description": "the Member: button in row 3 in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Post Transfer",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Member:"
+            },
+            "nth": 0,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Post Transfer",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "308d6cb9f0a8"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "The page displays a confirmation containing \"TRANSFER POSTED\" or similar transfer confirmation text",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "TRANSFER POSTED"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Post Transfer button to finalize the funds transfer."
+    }
+  ],
+  "final_checkpoint": {
+    "description": "the page shows \"TRANSFER POSTED\" and a confirmation with transaction details",
+    "assertions": [
+      {
+        "kind": "text_present",
+        "value": "TRANSFER POSTED"
+      }
+    ]
+  },
+  "known_outcomes": [
+    {
+      "code": "INVALID_CREDENTIALS",
+      "description": "Operator ID or password was not accepted.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Invalid operator ID or password"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member matched the search, or the record could not be located.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "No member records matched"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "INSUFFICIENT_FUNDS",
+      "description": "The source share does not have enough available balance.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Insufficient available balance"
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "provenance": {
+    "recorded_at": "2026-08-28T13:04:44.513920Z",
+    "run_id": "20260828T130137-5a8293",
+    "goal": "Sign on with operator_id and password. Open Member Inquiry. Search member_number 100987 by number, Select. Open Funds Transfer. Set From to from_share 100987-S0001, To to to_share 100987-MMKT-3, Amount to amount 1, Memo to memo. Continue, then Post Transfer. When you see TRANSFER POSTED or a transfer confirmation, done. Do not place a hold or open Settings. Use param_name for operator_id, password, member_number, from_share, to_share, amount, and memo.",
+    "model": "groq/openai/gpt-oss-120b",
+    "app_fingerprint": {
+      "app_name": "Transfer Posted - Meridian Core",
+      "title": "Transfer Posted - Meridian Core",
+      "landmark_names": []
+    },
+    "discovery_steps": 13
+  },
+  "approval": "draft"
+}

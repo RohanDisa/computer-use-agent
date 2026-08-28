@@ -1,0 +1,643 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "meridian.update_member_info",
+  "version": 2,
+  "name": "Update member information (Groq-discovered)",
+  "description": "Discovered from the goal: Sign on with operator_id and password. Open Member Inquiry. Search member_number 103001, Select. Open Update Member Information. Set email, phone, and address to the supplied values, then Save. When the record is saved or the update is confirmed, done. Do not transfer or hold. Use param_name for operator_id, password, member_number, email, phone, and address.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "https://web-sample.interface-hiring.com/signon",
+    "app_fingerprint": {
+      "app_name": "Sign On - Meridian Core",
+      "title": "Sign On - Meridian Core",
+      "landmark_names": []
+    }
+  },
+  "params": [
+    {
+      "name": "email",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the E-mail textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "member_number",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Value textbox in form during discovery (type).",
+      "sensitive": false,
+      "pattern": "\\d{5,}"
+    },
+    {
+      "name": "operator_id",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Operator ID textbox in form during discovery (type).",
+      "sensitive": false
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Bound to the Password textbox in form during discovery (type).",
+      "sensitive": true
+    },
+    {
+      "name": "phone",
+      "type": "string",
+      "required": false,
+      "description": "Phone. Optional; discovery may only have bound email.",
+      "sensitive": false,
+      "default": ""
+    },
+    {
+      "name": "address",
+      "type": "string",
+      "required": false,
+      "description": "Address. Optional; discovery may only have bound email.",
+      "sensitive": false,
+      "default": ""
+    }
+  ],
+  "outputs": [],
+  "steps": [
+    {
+      "id": "s0_type_operator_id",
+      "index": 0,
+      "action": "type",
+      "target": {
+        "description": "the Operator ID textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Operator ID",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='operator']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Operator ID",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "operator",
+            "id": ""
+          },
+          "text_hash": "15497d78a1c0"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "operator_id"
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Operator ID textbox contains 'teller1'",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "{{operator_id}}"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the operator ID into the Operator ID textbox"
+    },
+    {
+      "id": "s1_type_password",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Password textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Password",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 1,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='password']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Password",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "password",
+            "name": "password",
+            "id": ""
+          },
+          "text_hash": "e7cf3ef4f17c"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the password for the operator to sign on."
+    },
+    {
+      "id": "s2_click_sign_on",
+      "index": 2,
+      "action": "click",
+      "target": {
+        "description": "the Sign On button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Sign On",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Sign On",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2b439550cc9b"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Main Menu screen is displayed with options such as Member Inquiry",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Main Menu"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Sign On button to submit credentials and log in."
+    },
+    {
+      "id": "s3_click_member_inquiry",
+      "index": 3,
+      "action": "click",
+      "target": {
+        "description": "the MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds link in row 2",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Member Inquiry",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "MAIN MENU Signed on as J. TELLER (TELLER) 1. Member Inquiry / Selection 2. Funds"
+            },
+            "nth": 1,
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Member Inquiry",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "4bfb88130082"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member Inquiry page appears with a field to enter member number",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Member Inquiry"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Member Inquiry link to go to the member search screen."
+    },
+    {
+      "id": "s4_type_member_number",
+      "index": 4,
+      "action": "type",
+      "target": {
+        "description": "the Value textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Value",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='q']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Value",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "q",
+            "id": ""
+          },
+          "text_hash": "8e37953d23da"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "member_number"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Enter the member number to search for the member record"
+    },
+    {
+      "id": "s5_click_search",
+      "index": 5,
+      "action": "click",
+      "target": {
+        "description": "the Search button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Search",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Search",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "49c266baaaa7"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Member detail page is displayed with options like \"Update Member Information\"",
+        "assertions": [
+          {
+            "kind": "url_matches",
+            "value": "members"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Search button to retrieve the member record and proceed to the member detail screen."
+    },
+    {
+      "id": "s6_click_select",
+      "index": 6,
+      "action": "click",
+      "target": {
+        "description": "the Select link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Select",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Select",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "2a78025de6aa"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "Update Member Information screen is displayed with editable fields for email, phone, and address",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Update Member Information"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Select link to open the member’s record for editing."
+    },
+    {
+      "id": "s7_click_update_member_information",
+      "index": 7,
+      "action": "click",
+      "target": {
+        "description": "the Update Member Information link",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Update Member Information",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "label",
+            "name_match": "exact",
+            "label": "Open New Share",
+            "confidence": 0.85,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Update Member Information",
+          "tag": "a",
+          "attrs": {
+            "tag": "a",
+            "type": "",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "ad5200acfab3"
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "the Update Member Information form appears showing editable fields for Email, Phone, and Address and a Save button",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "Update Member Information"
+          }
+        ]
+      },
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Click the Update Member Information link to open the edit form for the member record."
+    },
+    {
+      "id": "s8_type_email",
+      "index": 8,
+      "action": "type",
+      "target": {
+        "description": "the E-mail textbox in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "E-mail",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": true
+          },
+          {
+            "strategy": "structural",
+            "role": "textbox",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='email']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "E-mail",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "text",
+            "name": "email",
+            "id": ""
+          },
+          "text_hash": "2550d962e536"
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "email"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "Update the member's email to the supplied value before saving the changes."
+    },
+    {
+      "id": "s9_click_save_changes",
+      "index": 9,
+      "action": "click",
+      "target": {
+        "description": "the Save Changes button in form",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Save Changes",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "button",
+            "name_match": "exact",
+            "within": "form",
+            "nth": 0,
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Save Changes",
+          "tag": "input",
+          "attrs": {
+            "tag": "input",
+            "type": "submit",
+            "name": "",
+            "id": ""
+          },
+          "text_hash": "35322b5bb5a2"
+        }
+      },
+      "risk": "risky",
+      "recoverables": [],
+      "timeout_ms": 10000,
+      "description": "All required fields are already filled, so we can save the changes."
+    }
+  ],
+  "final_checkpoint": {
+    "description": "the page shows \"MEMBER INFORMATION UPDATED\" confirming the member record was updated",
+    "assertions": [
+      {
+        "kind": "text_present",
+        "value": "MEMBER INFORMATION UPDATED"
+      }
+    ]
+  },
+  "known_outcomes": [
+    {
+      "code": "INVALID_CREDENTIALS",
+      "description": "Operator ID or password was not accepted.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Invalid operator ID or password"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member matched the search, or the record could not be located.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "No member records matched"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "VALIDATION_REJECTED",
+      "description": "The host rejected a field value (email, phone, or address).",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Please correct the following"
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "provenance": {
+    "recorded_at": "2026-08-28T13:11:50.783759Z",
+    "run_id": "20260828T131015-25d607",
+    "goal": "Sign on with operator_id and password. Open Member Inquiry. Search member_number 103001, Select. Open Update Member Information. Set email, phone, and address to the supplied values, then Save. When the record is saved or the update is confirmed, done. Do not transfer or hold. Use param_name for operator_id, password, member_number, email, phone, and address.",
+    "model": "groq/openai/gpt-oss-120b",
+    "app_fingerprint": {
+      "app_name": "Information Updated - Meridian Core",
+      "title": "Information Updated - Meridian Core",
+      "landmark_names": []
+    },
+    "discovery_steps": 10
+  },
+  "approval": "draft"
+}
