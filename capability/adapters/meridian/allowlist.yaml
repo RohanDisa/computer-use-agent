@@ -1,0 +1,32 @@
+# MERIDIAN CORE allowlist. Fail closed. Anything off this origin is denied.
+# Enforced at the same driver choke point and route guard as the ParaBank policy;
+# the MCP server, chatbot and dashboard never talk to the browser.
+version: 1
+
+domains:
+  - host: web-sample.interface-hiring.com
+    ports: [443]
+    schemes: [https]
+
+paths:
+  allow:
+    - "^/$"
+    - "^/signon"
+    - "^/signoff"
+    - "^/menu"
+    - "^/members"
+    - "^/settings"
+  deny:
+    # Settings can force a global error mode. Replay of a capability has no
+    # legitimate reason to reconfigure the host; inject uses a query param
+    # or a one-shot route rewrite instead.
+    - "^/settings$"
+
+actions:
+  allow:
+    - navigate
+    - click
+    - type
+    - select
+    - read
+    - wait_for

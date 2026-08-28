@@ -313,3 +313,35 @@ def test_output_coercion(raw, type_, transform, expected, artifact) -> None:
         required=False,
     )
     assert coerce_output(raw, spec) == expected
+
+
+def test_close_driver_false_finishes_trace_and_leaves_the_window(activity_artifact, tmp_path) -> None:
+    """A headed keep-browser run must flush the trace without killing Chromium."""
+
+    class Probe:
+        def __init__(self) -> None:
+            self.closed = 0
+            self.traced = 0
+
+        def close(self) -> None:
+            self.closed += 1
+
+        def finish_trace(self) -> None:
+            self.traced += 1
+
+        def navigate(self, url: str) -> None:
+            raise RuntimeError("stop before a real browser")
+
+    probe = Probe()
+    engine = ReplayEngine(
+        activity_artifact,
+        lambda: probe,
+        logger=RunLogger(tmp_path),
+        run_id="keep-browser",
+        evidence_dir=tmp_path,
+        close_driver=False,
+    )
+    result = engine.run(GOOD_PARAMS)
+    assert result.status is ReplayStatus.FAILED
+    assert probe.traced == 1
+    assert probe.closed == 0

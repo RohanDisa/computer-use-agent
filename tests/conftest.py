@@ -83,9 +83,9 @@ def target_of(description: str, *candidates: TargetCandidate, role: str = "butto
 
 def make_artifact(**overrides) -> Artifact:
     base = dict(
-        capability_id="parabank.demo_capability",
+        capability_id="parabank.test_capability",
         version=1,
-        name="Demo capability",
+        name="Test capability",
         description="A minimal but structurally complete artifact for tests.",
         surface=SurfaceSpec(kind=SurfaceKind.WEB, entry_url="http://localhost:8080/parabank/index.htm"),
         params=[
@@ -141,7 +141,7 @@ def make_artifact(**overrides) -> Artifact:
         provenance=Provenance(
             recorded_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
             run_id="test-run",
-            goal="demo",
+            goal="test",
             model="test",
         ),
     )

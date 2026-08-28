@@ -19,6 +19,7 @@ Four properties are load-bearing, and each shows up in the code below:
 
 from __future__ import annotations
 
+import atexit
 import re
 import time
 from dataclasses import dataclass
@@ -129,6 +130,9 @@ class ReplayEngine:
         self._records: list[StepRecord] = []
         self._run_retries = 0
         self._evidence: list[EvidenceRef] = []
+        # Mid-run values produced by read steps and consumed via ValueRef.kind "context".
+        # The artifact stores how to read them; this dict holds this run's values.
+        self._context: dict[str, str] = {}
 
     # -- entry point -------------------------------------------------------
 
@@ -231,6 +235,8 @@ class ReplayEngine:
                 self._safe_snapshot(f"final-{status.value.lower()}")
                 if self.close_driver:
                     self.driver.close()
+                elif hasattr(self.driver, "finish_trace"):
+                    self.driver.finish_trace()
 
         result = ReplayResult(
             status=status,
@@ -347,6 +353,7 @@ class ReplayEngine:
                     evidence_hint=decision.intervention_path or "",
                 )
             self.log.event("escalation_resumed", step_index=step.index, note=decision.note)
+            self._allow_approved_risk()
 
         attempts = 0
         escalated = False
@@ -425,6 +432,7 @@ class ReplayEngine:
                     )
                     if decision.resumed:
                         self.log.event("escalation_resumed", step_index=step.index, note=decision.note)
+                        self._allow_approved_risk()
                         record.retries = attempts
                         continue
                     classification.evidence_hint = decision.intervention_path or classification.evidence_hint
@@ -469,8 +477,11 @@ class ReplayEngine:
         shown = self._loggable(step, value)
         if step.action is ActionType.READ:
             text = self.driver.read(resolved)
-            record.note = f"read {text[:80]!r}"
-            self.log.event("read", step_index=step.index, value=text)
+            self._context[step.id] = text
+            if self.redactor is not None and hasattr(self.redactor, "register_secret"):
+                self.redactor.register_secret(text, step.id)
+            record.note = f"read [REDACTED:{step.id}]"
+            self.log.event("read", step_index=step.index, value=f"[REDACTED:{step.id}]")
             return
 
         self.driver.act(
@@ -497,6 +508,15 @@ class ReplayEngine:
             return None
         if ref.kind == "param":
             return str(params.get(ref.param, ""))
+        if ref.kind == "context":
+            key = ref.context or ""
+            if key not in self._context:
+                raise CheckpointFailed(
+                    f"run context {key!r}",
+                    "a value read by an earlier step in this run",
+                    "(missing)",
+                )
+            return self._context[key]
         return render_template(ref.literal or "", params)
 
     def _loggable(self, step: Step, value: str | None) -> str | None:
@@ -506,9 +526,16 @@ class ReplayEngine:
         artifact has already declared which parameter is sensitive, so the honest
         thing is to never emit the value at all rather than to emit it and hope a
         regex catches it -- which it would not, for a short password.
+
+        Context values are secrets of the run (transaction tokens). They are never
+        logged, the same way a sensitive param is never logged.
         """
         ref = step.value
-        if ref is None or ref.kind != "param":
+        if ref is None:
+            return value
+        if ref.kind == "context":
+            return f"[REDACTED:{ref.context}]"
+        if ref.kind != "param":
             return value
         for spec in self.artifact.params:
             if spec.name == ref.param and spec.sensitive:
@@ -589,6 +616,14 @@ class ReplayEngine:
             path = self.log.write_json("intervention_request.json", request.model_dump(mode="json"))
             return EscalationDecision(resumed=False, note="no operator attached", intervention_path=str(path))
         return self.escalator.escalate(request, self.driver)
+
+    def _allow_approved_risk(self) -> None:
+        """The human already signed off. Do not re-block the same click as unattended."""
+        if self.driver is None:
+            return
+        for gate in self.driver.gates:
+            if getattr(gate, "name", None) == "risk" and hasattr(gate, "mode"):
+                gate.mode = "attended"
 
     # -- bookkeeping -------------------------------------------------------
 
@@ -717,14 +752,26 @@ def replay(
     screenshot_every_step: bool = False,
     trace: bool = True,
     echo: bool = False,
+    allowlist: Any | None = None,
+    risk_policy: Any | None = None,
+    allowlist_path: str | Path | None = None,
+    risk_policy_path: str | Path | None = None,
+    injector: FaultInjector | None = None,
+    keep_browser: bool = False,
 ) -> ReplayResult:
-    """Run one capability end to end and leave a reviewable evidence directory behind."""
+    """Run one capability end to end and leave a reviewable evidence directory behind.
+
+    ``keep_browser`` leaves the headed window on the last page (escalate, outcome,
+    or success) so a person can see it. Tracing is still flushed. The next replay
+    closes that window before opening a new one.
+    """
     from ..drivers.web_playwright import WebPlaywrightDriver
     from ..evidence.capture import EvidenceCapture
     from ..evidence.logger import new_run_id
     from ..evidence.naming import slugify
     from ..safety import Allowlist, BlockLog, Redactor, RiskGate, RiskPolicy
 
+    close_headed_driver()
     run_id = run_id or new_run_id()
     root = Path(evidence_root)
     # The label goes in at creation, not at the rename. If the rename is beaten by a
@@ -734,7 +781,16 @@ def replay(
     run_dir = root / slugify("replay", label, run_id)
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    allowlist = Allowlist.load() if safety else None
+    if safety:
+        if allowlist is None:
+            allowlist = Allowlist.load(allowlist_path) if allowlist_path else Allowlist.load()
+        if risk_policy is None:
+            risk_policy = (
+                RiskPolicy.load(risk_policy_path) if risk_policy_path else RiskPolicy.load()
+            )
+    else:
+        allowlist = None
+        risk_policy = None
     if allowlist is not None and base_url:
         allowlist = allowlist.widen(base_url, "origin supplied by the caller for this run")
     if redactor is None:
@@ -742,9 +798,10 @@ def replay(
 
     capture = EvidenceCapture(run_dir, redactor=redactor)
     logger = RunLogger(run_dir, redactor=redactor, echo=echo)
-    injector = FaultInjector(
-        faults=tuple(inject), at_step=inject_at, log=lambda f, d: logger.event("fault", fault=f, **d)
-    )
+    if injector is None:
+        injector = FaultInjector(
+            faults=tuple(inject), at_step=inject_at, log=lambda f, d: logger.event("fault", fault=f, **d)
+        )
 
     gates = list(extra_gates)
     if escalator is not None:
@@ -756,11 +813,11 @@ def replay(
 
     blocks = BlockLog()
     if safety:
-        assert allowlist is not None
+        assert allowlist is not None and risk_policy is not None
         gates.append(allowlist)
         gates.append(
             RiskGate(
-                RiskPolicy.load(),
+                risk_policy,
                 mode=mode,
                 on_decision=lambda req, dec: logger.event(
                     "risk",
@@ -814,6 +871,7 @@ def replay(
         redactor=redactor,
         policy=policy_note,
         screenshot_every_step=screenshot_every_step,
+        close_driver=not keep_browser,
     )
 
     try:
@@ -823,7 +881,39 @@ def replay(
             logger.event("blocked_summary", count=len(blocks.blocked), first=blocks.blocked[0][1])
         logger.close()
 
+    if keep_browser and engine.driver is not None:
+        _stash_headed_driver(engine.driver)
+
     return _rename_by_status(result, run_dir, root, label)
+
+
+_HEADED_DRIVER = None
+
+
+def close_headed_driver() -> None:
+    """Close a window left open after a headed keep-browser run."""
+    global _HEADED_DRIVER
+    if _HEADED_DRIVER is None:
+        return
+    try:
+        _HEADED_DRIVER.close()
+    except Exception:
+        pass
+    _HEADED_DRIVER = None
+
+
+def _stash_headed_driver(driver: Any) -> None:
+    global _HEADED_DRIVER
+    previous = _HEADED_DRIVER
+    _HEADED_DRIVER = driver
+    if previous is not None and previous is not driver:
+        try:
+            previous.close()
+        except Exception:
+            pass
+
+
+atexit.register(close_headed_driver)
 
 
 def _rename_by_status(

@@ -192,26 +192,33 @@ class ParamSpec(StrictModel):
 
 
 class ValueRef(StrictModel):
-    """What gets typed or selected: either a fixed literal or a bound parameter.
+    """What gets typed or selected: a literal, a caller param, or a mid-run read.
 
     Discovery is expected to emit ``param`` for anything that came from the goal.
     ``literal`` is for values that are genuinely fixed properties of the flow, such
-    as a menu label. Getting this wrong is the difference between a reusable
-    capability and a recorded script.
+    as a menu label. ``context`` is a value produced by an earlier ``read`` step in
+    the same run (the per-transaction token pattern): the artifact stores how to
+    read it, never the value. See CORE-CHANGE NOTE 1.
     """
 
-    kind: Literal["literal", "param"]
+    kind: Literal["literal", "param", "context"]
     literal: str | None = None
     param: str | None = None
+    context: str | None = None
 
     @model_validator(mode="after")
     def _exactly_one(self) -> ValueRef:
         if self.kind == "literal":
-            if self.literal is None or self.param is not None:
-                raise ValueError("literal ValueRef requires literal and forbids param")
+            if self.literal is None or self.param is not None or self.context is not None:
+                raise ValueError("literal ValueRef requires literal and forbids param and context")
+        elif self.kind == "param":
+            if self.param is None or self.literal is not None or self.context is not None:
+                raise ValueError("param ValueRef requires param and forbids literal and context")
         else:
-            if self.param is None or self.literal is not None:
-                raise ValueError("param ValueRef requires param and forbids literal")
+            if self.context is None or self.literal is not None or self.param is not None:
+                raise ValueError("context ValueRef requires context and forbids literal and param")
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.context):
+                raise ValueError(f"context key {self.context!r} is not a valid identifier")
         return self
 
     @classmethod
@@ -221,6 +228,10 @@ class ValueRef(StrictModel):
     @classmethod
     def of_param(cls, name: str) -> ValueRef:
         return cls(kind="param", param=name)
+
+    @classmethod
+    def of_context(cls, name: str) -> ValueRef:
+        return cls(kind="context", context=name)
 
 
 class Assertion(StrictModel):
@@ -355,6 +366,12 @@ class Step(StrictModel):
             for a in rule.detect:
                 refs |= a.param_refs()
         return refs
+
+    def context_refs(self) -> set[str]:
+        """Run-context keys this step consumes. Filled by a prior ``read`` step's id."""
+        if self.value and self.value.kind == "context" and self.value.context:
+            return {self.value.context}
+        return set()
 
 
 # --------------------------------------------------------------------------
@@ -522,6 +539,19 @@ class Artifact(StrictModel):
         missing = referenced - declared
         if missing:
             raise ValueError(f"steps reference undeclared params: {sorted(missing)}")
+
+        # A context key is the id of a read that has already run. Consuming a key
+        # that no prior read produced would be a frozen token by another name.
+        seen_reads: set[str] = set()
+        for step in self.steps:
+            if step.action is ActionType.READ:
+                seen_reads.add(step.id)
+            unknown = step.context_refs() - seen_reads
+            if unknown:
+                raise ValueError(
+                    f"step {step.id!r} references context {sorted(unknown)} which is "
+                    "not the id of a prior read step"
+                )
 
         out_names = [o.name for o in self.outputs]
         if len(set(out_names)) != len(out_names):

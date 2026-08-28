@@ -243,13 +243,26 @@ _JS_HELPERS = r"""
     if (!td) return { column: '', row_key: '', row_index: null, col_index: null };
     const table = td.closest('table');
     const tr = td.parentElement;
-    if (!table || !tr || !table.querySelector('th')) {
-      return { column: '', row_key: '', row_index: null, col_index: null };
+    if (!table || !tr) return { column: '', row_key: '', row_index: null, col_index: null };
+    // Modern tables use <th>. Legacy banking tables put the header in a <tr class=lbl>
+    // of <td>s, with no <th> at all. Treat that row as headers so column-based
+    // structural rungs work on both.
+    let headerRow = null;
+    if (table.querySelector('th')) {
+      headerRow = table.querySelector('thead tr') || table.querySelector('tr');
+    } else {
+      headerRow = [...table.querySelectorAll('tr')].find(r => {
+        if (r.querySelector('input,select,textarea,button')) return false;
+        return r.classList.contains('lbl') || r.querySelector('td.lbl');
+      }) || null;
     }
-    const headerRow = table.querySelector('thead tr') || table.querySelector('tr');
-    const headers = headerRow ? [...headerRow.children].map(c => textOf(c)) : [];
+    if (!headerRow) return { column: '', row_key: '', row_index: null, col_index: null };
+    if (tr === headerRow) {
+      return { column: '', row_key: '', row_index: null, col_index: [...tr.children].indexOf(td) };
+    }
+    const headers = [...headerRow.children].map(c => textOf(c));
     const colIndex = [...tr.children].indexOf(td);
-    const dataRows = [...table.querySelectorAll('tr')].filter(r => r.querySelector('td'));
+    const dataRows = [...table.querySelectorAll('tr')].filter(r => r.querySelector('td') && r !== headerRow);
     return {
       column: (headers[colIndex] || '').slice(0, 80),
       row_key: tr.children[0] ? textOf(tr.children[0]).slice(0, 80) : '',
@@ -470,6 +483,21 @@ class WebPlaywrightDriver(SurfaceDriver):
                 self._pw.stop()
             self._pw = self._browser = self._context = self._page = None
 
+    def finish_trace(self) -> None:
+        """Write the Playwright trace without closing the window.
+
+        Used when a headed run is left on screen after escalate/success so a
+        person can see the last page. ``close`` still stops the trace if this
+        was not called first.
+        """
+        if self._context is None or not self._trace_enabled:
+            return
+        try:
+            self._context.tracing.stop(path=str(self.capture.trace_path()))
+        except PlaywrightError:
+            pass
+        self._trace_enabled = False
+
     @property
     def page(self) -> Page:
         if self._page is None:
@@ -609,7 +637,10 @@ class WebPlaywrightDriver(SurfaceDriver):
         if strategy is Strategy.DOM_PATH:
             if not candidate.raw:
                 return []
-            return self._nth(self._visible(self.page.locator(candidate.raw)), candidate)
+            return self._nth(
+                self._visible(self.page.locator(candidate.raw), include_hidden_inputs=True),
+                candidate,
+            )
 
         return []
 
@@ -723,11 +754,17 @@ class WebPlaywrightDriver(SurfaceDriver):
                 continue
         return self.page
 
-    def _visible(self, locator: Locator, limit: int = 25) -> list[Locator]:
+    def _visible(
+        self, locator: Locator, limit: int = 25, *, include_hidden_inputs: bool = False
+    ) -> list[Locator]:
         """Every currently visible match.
 
         Hidden matches are dropped rather than counted: a template that renders an
         invisible duplicate should not make a target look ambiguous.
+
+        ``include_hidden_inputs`` is the per-transaction token exception: the value
+        lives on ``input type=hidden``, which is not visible, and the artifact
+        addresses it by a low-rung ``dom_path`` (typically ``input[name='_token']``).
         """
         try:
             count = locator.count()
@@ -737,7 +774,7 @@ class WebPlaywrightDriver(SurfaceDriver):
         for i in range(min(count, limit)):
             item = locator.nth(i)
             try:
-                if item.is_visible():
+                if item.is_visible() or (include_hidden_inputs and _is_hidden_input(item)):
                     found.append(item)
             except PlaywrightError:
                 continue
@@ -883,12 +920,26 @@ class WebPlaywrightDriver(SurfaceDriver):
                 handle.click(timeout=timeout)
                 self._settle()
             elif action is ActionType.TYPE:
-                handle.fill(value or "", timeout=timeout)
+                # Playwright refuses Locator.fill() on type=hidden even with force.
+                # MERIDIAN CORE's per-transaction token lives in a hidden input; we
+                # set it through the DOM so TYPE still goes through act() without a
+                # new SurfaceDriver method.
+                if _is_hidden_input(handle):
+                    handle.evaluate(
+                        """(el, v) => {
+                            el.value = v;
+                            el.dispatchEvent(new Event('input', { bubbles: true }));
+                            el.dispatchEvent(new Event('change', { bubbles: true }));
+                        }""",
+                        value or "",
+                    )
+                else:
+                    handle.fill(value or "", timeout=timeout)
             elif action is ActionType.SELECT:
-                try:
-                    handle.select_option(label=value, timeout=timeout)
-                except PlaywrightError:
-                    handle.select_option(value=value, timeout=timeout)
+                # Exact label/value first (short timeout). MERIDIAN CORE share
+                # options are ``100987-S0001 - Regular Shares ($14.00)``; the
+                # recorded param is the id. Prefix match stays inside act().
+                _select_option(handle, value or "", timeout)
             elif action is ActionType.WAIT_FOR:
                 handle.wait_for(state="visible", timeout=timeout)
             elif action is ActionType.READ:
@@ -1009,6 +1060,66 @@ class WebPlaywrightDriver(SurfaceDriver):
     @property
     def session_id(self) -> str:
         return self._session_id
+
+
+def _select_option(handle: Locator, value: str, timeout: float) -> None:
+    """Pick a ``<select>`` option by value, label, or share-id prefix.
+
+    Playwright's ``select_option`` waits the full timeout for an exact match.
+    MERIDIAN labels include product name and live balance, so ``100987-S0001``
+    never equals the visible option text and both exact tries can burn 10s and
+    fail. A prefix match on the same element is still SELECT through ``act()``.
+    """
+    wanted = (value or "").strip()
+    quick = min(int(timeout), 1500) if timeout else 1500
+    try:
+        handle.select_option(value=wanted, timeout=quick)
+        return
+    except (PlaywrightTimeout, PlaywrightError):
+        pass
+    try:
+        handle.select_option(label=wanted, timeout=quick)
+        return
+    except (PlaywrightTimeout, PlaywrightError):
+        pass
+    matched = handle.evaluate(
+        """(sel, wanted) => {
+            const opts = Array.from(sel.options || []);
+            const hit = opts.find((o) => {
+                const label = (o.label || o.text || "").trim();
+                const val = (o.value || "").trim();
+                return (
+                    val === wanted
+                    || label === wanted
+                    || val.startsWith(wanted)
+                    || label.startsWith(wanted)
+                    || val.includes(wanted)
+                    || label.includes(wanted)
+                );
+            });
+            if (!hit) return null;
+            sel.value = hit.value;
+            sel.dispatchEvent(new Event("input", { bubbles: true }));
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+            return hit.value;
+        }""",
+        wanted,
+    )
+    if not matched:
+        raise DriverError(f"no <option> matching {wanted!r}")
+
+
+def _is_hidden_input(locator: Locator) -> bool:
+    """True for ``<input type=hidden>``, which ``is_visible()`` always rejects."""
+    try:
+        return bool(
+            locator.evaluate(
+                "el => el && el.tagName && el.tagName.toLowerCase() === 'input' "
+                "&& (el.getAttribute('type') || '').toLowerCase() === 'hidden'"
+            )
+        )
+    except PlaywrightError:
+        return False
 
 
 def _xpath_literal(value: str) -> str:

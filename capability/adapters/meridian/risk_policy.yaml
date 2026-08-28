@@ -1,0 +1,99 @@
+# MERIDIAN CORE risk. Same two levels as the core: SAFE (reversible) vs RISKY
+# (irreversible). Role gating is a separate list consumed by RoleGate, not by
+# RiskPolicy — extra top-level keys are ignored by the core loader.
+version: 1
+
+rules:
+  - id: transfer_post
+    action: click
+    path: "/transfer"
+    target_matches: "(?i)post transfer|continue"
+    risk: risky
+    reason: "Posts a funds movement. Irreversible without a counter-transfer."
+
+  - id: open_share_post
+    action: click
+    path: "/open-share"
+    target_matches: "(?i)post|continue|open"
+    risk: risky
+    reason: "Creates a share and posts an opening deposit."
+
+  - id: place_hold_post
+    action: click
+    path: "/hold"
+    target_matches: "(?i)apply hold|continue|post"
+    risk: risky
+    reason: "Places an irreversible hold on a share."
+
+  - id: update_member_save
+    action: click
+    path: "/update"
+    target_matches: "(?i)save changes|continue"
+    risk: risky
+    reason: "Overwrites member-of-record contact data."
+
+  - id: read_anything
+    action: read
+    risk: safe
+    reason: "Reads never mutate state."
+
+  - id: navigate_anywhere_allowlisted
+    action: navigate
+    risk: safe
+    reason: "Navigation is bounded by the allowlist and does not mutate state."
+
+  - id: wait
+    action: wait_for
+    risk: safe
+
+  - id: type_into_field
+    action: type
+    risk: safe
+    reason: "Typing is not submitting. The submit that follows carries the risk."
+
+  - id: select_option
+    action: select
+    risk: safe
+
+  - id: sign_on
+    action: click
+    path: "/signon"
+    target_matches: "(?i)sign on"
+    risk: safe
+    reason: "Establishes a session. Reversible by signing off."
+
+  - id: search_members
+    action: click
+    path: "/members"
+    target_matches: "(?i)search|select"
+    risk: safe
+    reason: "A query. Returns rows, changes nothing."
+
+  - id: main_menu
+    action: click
+    path: "/menu"
+    risk: safe
+    reason: "Main menu is navigation. Nothing is posted until a later form submit."
+
+default_submit: risky
+default: safe
+
+submit_indicators:
+  - submit
+  - confirm
+  - post
+  - apply
+  - save
+  - transfer
+  - continue
+
+# Consumed by RoleGate (adapter), not by RiskPolicy (core).
+# Teller Place Hold is refused here, before the click, and classified ESCALATE
+# via the existing RiskBlocked path. Do not attempt and fail with a 403.
+role_gates:
+  - id: place_hold_requires_supervisor
+    action: click
+    path: "/hold"
+    target_matches: "(?i)continue|apply hold|post"
+    required_role: supervisor
+    reason: "Place Account Hold is supervisor-gated. A teller cannot complete it."

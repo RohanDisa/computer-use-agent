@@ -1,0 +1,707 @@
+{
+  "schema_version": "1.0",
+  "capability_id": "meridian.check_member_balance",
+  "version": 1,
+  "name": "Check member balance",
+  "description": "Sign on, search a member by number, and read the first share's id, balance, and status from the member record.",
+  "surface": {
+    "kind": "web",
+    "entry_url": "https://web-sample.interface-hiring.com/signon",
+    "app_fingerprint": {
+      "app_name": "MERIDIAN CORE",
+      "title": "Sign On - Meridian Core",
+      "landmark_names": []
+    }
+  },
+  "params": [
+    {
+      "name": "operator_id",
+      "type": "string",
+      "required": true,
+      "description": "Operator sign-on id (teller1 or super1).",
+      "sensitive": false
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "required": true,
+      "description": "Operator password. Never written to disk.",
+      "sensitive": true
+    },
+    {
+      "name": "branch",
+      "type": "string",
+      "required": false,
+      "description": "Branch code. Defaults to MAIN-001.",
+      "sensitive": false,
+      "default": "MAIN-001"
+    },
+    {
+      "name": "member_number",
+      "type": "string",
+      "required": true,
+      "description": "Member number to look up.",
+      "sensitive": false,
+      "pattern": "\\d{4,8}"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "member_name",
+      "type": "string",
+      "description": "Member name as shown on the record.",
+      "extract": {
+        "description": "the Name value on the member record",
+        "candidates": [
+          {
+            "strategy": "label",
+            "name_match": "exact",
+            "label": "Name",
+            "confidence": 0.85,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "after_label",
+              "text": "Name:"
+            },
+            "confidence": 0.6,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "tag": "td",
+          "attrs": {}
+        }
+      },
+      "transform": "text",
+      "required": true,
+      "sensitive": false
+    },
+    {
+      "name": "share_id",
+      "type": "string",
+      "description": "Share ID of the first row in SHARES / BALANCES.",
+      "extract": {
+        "description": "the Share ID cell in the first data row",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Share ID"
+            },
+            "nth": 0,
+            "confidence": 0.7,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "tag": "td",
+          "attrs": {}
+        }
+      },
+      "transform": "text",
+      "required": true,
+      "sensitive": false
+    },
+    {
+      "name": "balance",
+      "type": "currency",
+      "description": "Balance of the first share row.",
+      "extract": {
+        "description": "the Balance cell in the first data row",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Balance"
+            },
+            "nth": 0,
+            "confidence": 0.7,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "tag": "td",
+          "attrs": {}
+        }
+      },
+      "transform": "currency",
+      "required": true,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "Status of the first share row (OPEN or HOLD).",
+      "extract": {
+        "description": "the Status cell in the first data row",
+        "candidates": [
+          {
+            "strategy": "structural",
+            "role": "cell",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Status"
+            },
+            "nth": 0,
+            "confidence": 0.7,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "cell",
+          "tag": "td",
+          "attrs": {}
+        }
+      },
+      "transform": "text",
+      "required": false,
+      "sensitive": false
+    }
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "index": 0,
+      "action": "navigate",
+      "value": {
+        "kind": "literal",
+        "literal": "https://web-sample.interface-hiring.com/signon"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 30000,
+      "description": "Open MERIDIAN CORE sign-on."
+    },
+    {
+      "id": "type_operator",
+      "index": 1,
+      "action": "type",
+      "target": {
+        "description": "the Operator ID field",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Operator ID",
+            "name_match": "exact",
+            "confidence": 0.9,
+            "name_inferred": true
+          },
+          {
+            "strategy": "label",
+            "name_match": "exact",
+            "label": "Operator ID",
+            "confidence": 0.85,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='operator']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Operator ID",
+          "tag": "input",
+          "attrs": {
+            "name": "operator"
+          }
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "operator_id"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000
+    },
+    {
+      "id": "type_password",
+      "index": 2,
+      "action": "type",
+      "target": {
+        "description": "the Password field",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Password",
+            "name_match": "exact",
+            "confidence": 0.9,
+            "name_inferred": true
+          },
+          {
+            "strategy": "label",
+            "name_match": "exact",
+            "label": "Password",
+            "confidence": 0.85,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='password']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Password",
+          "tag": "input",
+          "attrs": {
+            "type": "password"
+          }
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "password"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000
+    },
+    {
+      "id": "submit_signon",
+      "index": 3,
+      "action": "click",
+      "target": {
+        "description": "the Sign On button",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Sign On",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[type='submit']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Sign On",
+          "tag": "input",
+          "attrs": {
+            "type": "submit"
+          }
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "signed on to the main menu",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "MAIN MENU"
+          },
+          {
+            "kind": "text_present",
+            "value": "Signed on as"
+          }
+        ]
+      },
+      "recoverables": [
+        {
+          "id": "maintenance_interstitial",
+          "detect": [
+            {
+              "kind": "text_present",
+              "value": "SCHEDULED MAINTENANCE"
+            }
+          ],
+          "remedy": "dismiss",
+          "dismiss_target": {
+            "description": "the Continue link on the maintenance interstitial",
+            "candidates": [
+              {
+                "strategy": "role_name",
+                "role": "link",
+                "name": "Continue",
+                "name_match": "exact",
+                "confidence": 0.9,
+                "name_inferred": false
+              },
+              {
+                "strategy": "dom_path",
+                "name_match": "exact",
+                "raw": "a[href='/menu']",
+                "confidence": 0.35,
+                "name_inferred": false
+              }
+            ],
+            "fingerprint": {
+              "role": "link",
+              "name": "Continue",
+              "tag": "a",
+              "attrs": {}
+            }
+          },
+          "max_attempts": 2
+        }
+      ],
+      "timeout_ms": 10000
+    },
+    {
+      "id": "open_inquiry",
+      "index": 4,
+      "action": "click",
+      "target": {
+        "description": "the Member Inquiry / Selection menu item",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Member Inquiry / Selection",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Member Inquiry / Selection",
+          "tag": "a",
+          "attrs": {}
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "member inquiry / selection is on screen",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "MEMBER INQUIRY / SELECTION"
+          },
+          {
+            "kind": "text_present",
+            "value": "Search by:"
+          }
+        ]
+      },
+      "recoverables": [
+        {
+          "id": "maintenance_interstitial",
+          "detect": [
+            {
+              "kind": "text_present",
+              "value": "SCHEDULED MAINTENANCE"
+            }
+          ],
+          "remedy": "dismiss",
+          "dismiss_target": {
+            "description": "the Continue link on the maintenance interstitial",
+            "candidates": [
+              {
+                "strategy": "role_name",
+                "role": "link",
+                "name": "Continue",
+                "name_match": "exact",
+                "confidence": 0.9,
+                "name_inferred": false
+              },
+              {
+                "strategy": "dom_path",
+                "name_match": "exact",
+                "raw": "a[href='/menu']",
+                "confidence": 0.35,
+                "name_inferred": false
+              }
+            ],
+            "fingerprint": {
+              "role": "link",
+              "name": "Continue",
+              "tag": "a",
+              "attrs": {}
+            }
+          },
+          "max_attempts": 2
+        }
+      ],
+      "timeout_ms": 10000
+    },
+    {
+      "id": "type_query",
+      "index": 5,
+      "action": "type",
+      "target": {
+        "description": "the search Value field",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "textbox",
+            "name": "Value",
+            "name_match": "exact",
+            "confidence": 0.9,
+            "name_inferred": true
+          },
+          {
+            "strategy": "label",
+            "name_match": "exact",
+            "label": "Value",
+            "confidence": 0.85,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[name='q']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "textbox",
+          "name": "Value",
+          "tag": "input",
+          "attrs": {
+            "name": "q"
+          }
+        }
+      },
+      "value": {
+        "kind": "param",
+        "param": "member_number"
+      },
+      "risk": "safe",
+      "recoverables": [],
+      "timeout_ms": 10000
+    },
+    {
+      "id": "search",
+      "index": 6,
+      "action": "click",
+      "target": {
+        "description": "the Search button",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "button",
+            "name": "Search",
+            "name_match": "exact",
+            "confidence": 0.95,
+            "name_inferred": false
+          },
+          {
+            "strategy": "dom_path",
+            "name_match": "exact",
+            "raw": "input[value='Search']",
+            "confidence": 0.35,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "button",
+          "name": "Search",
+          "tag": "input",
+          "attrs": {}
+        }
+      },
+      "risk": "safe",
+      "recoverables": [
+        {
+          "id": "maintenance_interstitial",
+          "detect": [
+            {
+              "kind": "text_present",
+              "value": "SCHEDULED MAINTENANCE"
+            }
+          ],
+          "remedy": "dismiss",
+          "dismiss_target": {
+            "description": "the Continue link on the maintenance interstitial",
+            "candidates": [
+              {
+                "strategy": "role_name",
+                "role": "link",
+                "name": "Continue",
+                "name_match": "exact",
+                "confidence": 0.9,
+                "name_inferred": false
+              },
+              {
+                "strategy": "dom_path",
+                "name_match": "exact",
+                "raw": "a[href='/menu']",
+                "confidence": 0.35,
+                "name_inferred": false
+              }
+            ],
+            "fingerprint": {
+              "role": "link",
+              "name": "Continue",
+              "tag": "a",
+              "attrs": {}
+            }
+          },
+          "max_attempts": 2
+        }
+      ],
+      "timeout_ms": 10000
+    },
+    {
+      "id": "select_member",
+      "index": 7,
+      "action": "click",
+      "target": {
+        "description": "the Select link in the row for {{member_number}}",
+        "candidates": [
+          {
+            "strategy": "role_name",
+            "role": "link",
+            "name": "Select",
+            "name_match": "exact",
+            "confidence": 0.6,
+            "name_inferred": false
+          },
+          {
+            "strategy": "structural",
+            "role": "link",
+            "name": "Select",
+            "name_match": "exact",
+            "anchor": {
+              "kind": "row_where",
+              "column": "Member No.",
+              "equals": "{{member_number}}"
+            },
+            "confidence": 0.75,
+            "name_inferred": false
+          }
+        ],
+        "fingerprint": {
+          "role": "link",
+          "name": "Select",
+          "tag": "a",
+          "attrs": {}
+        }
+      },
+      "risk": "safe",
+      "checkpoint": {
+        "description": "the member record for {{member_number}} is on screen",
+        "assertions": [
+          {
+            "kind": "text_present",
+            "value": "MEMBER RECORD"
+          },
+          {
+            "kind": "text_present",
+            "value": "{{member_number}}"
+          }
+        ]
+      },
+      "recoverables": [
+        {
+          "id": "maintenance_interstitial",
+          "detect": [
+            {
+              "kind": "text_present",
+              "value": "SCHEDULED MAINTENANCE"
+            }
+          ],
+          "remedy": "dismiss",
+          "dismiss_target": {
+            "description": "the Continue link on the maintenance interstitial",
+            "candidates": [
+              {
+                "strategy": "role_name",
+                "role": "link",
+                "name": "Continue",
+                "name_match": "exact",
+                "confidence": 0.9,
+                "name_inferred": false
+              },
+              {
+                "strategy": "dom_path",
+                "name_match": "exact",
+                "raw": "a[href='/menu']",
+                "confidence": 0.35,
+                "name_inferred": false
+              }
+            ],
+            "fingerprint": {
+              "role": "link",
+              "name": "Continue",
+              "tag": "a",
+              "attrs": {}
+            }
+          },
+          "max_attempts": 2
+        }
+      ],
+      "timeout_ms": 10000
+    }
+  ],
+  "final_checkpoint": {
+    "description": "member {{member_number}} is shown with a shares table",
+    "assertions": [
+      {
+        "kind": "text_present",
+        "value": "MEMBER RECORD"
+      },
+      {
+        "kind": "text_present",
+        "value": "SHARES / BALANCES"
+      },
+      {
+        "kind": "text_present",
+        "value": "{{member_number}}"
+      }
+    ]
+  },
+  "known_outcomes": [
+    {
+      "code": "INVALID_CREDENTIALS",
+      "description": "Operator ID or password was not accepted.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "Invalid operator ID or password"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member matched the search, or the record could not be located.",
+      "detect": [
+        {
+          "kind": "text_present",
+          "value": "No member records matched"
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "provenance": {
+    "recorded_at": "2026-08-27T00:00:00Z",
+    "run_id": "meridian-hand-001",
+    "goal": "Check the balance for a seed member",
+    "notes": "Hand-authored from a live walk of MERIDIAN CORE. See adapters/meridian/notes.md."
+  },
+  "approval": "draft"
+}

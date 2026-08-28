@@ -1,0 +1,36 @@
+# Declared business outcomes for MERIDIAN CORE capabilities.
+# The artifacts embed these; this file is the catalog the write-up points at.
+#
+# HTTP mapping (target injects via ?inject=<kind> or System Settings):
+#   notfound / 404     -> MEMBER_NOT_FOUND
+#   overdraw           -> INSUFFICIENT_FUNDS (natural, not injected)
+#   validation / 400   -> VALIDATION_REJECTED (update) or INSUFFICIENT_FUNDS
+#   bad login          -> INVALID_CREDENTIALS
+#   maintenance / 503  -> recoverable (not a business outcome)
+#   timeout / 440      -> recoverable then escalate (not a business outcome)
+#   permission / 403   -> escalate via RoleGate (not a business outcome)
+#   server / 500       -> hard failure
+
+outcomes:
+  - code: MEMBER_NOT_FOUND
+    description: "No member matched the search, or the record could not be located."
+    detect:
+      - "No member records matched"
+      - "RECORD NOT FOUND"
+      - "requested member record could not be located"
+  - code: INSUFFICIENT_FUNDS
+    description: "The source share does not have enough available balance."
+    detect:
+      - "Insufficient available balance"
+  - code: INVALID_CREDENTIALS
+    description: "Operator ID or password was not accepted."
+    detect:
+      - "Invalid operator ID or password"
+  - code: VALIDATION_REJECTED
+    description: "The host rejected a field value (email, phone, or amount)."
+    detect:
+      - "TRANSACTION REJECTED"
+      - "could not be validated"
+      - "review the field values"
+      - "Please correct the following"
+      - "E-mail address is not in a valid format"

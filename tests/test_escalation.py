@@ -222,6 +222,42 @@ def test_a_risky_step_hands_over_and_the_run_continues(artifact, fixture_site, t
     assert escalator.token.state is ControlState.AUTOMATION_CONTROL
 
 
+def test_after_resume_a_live_risky_click_is_allowed(artifact, fixture_site, tmp_path) -> None:
+    """MERIDIAN posts are risky in the live YAML as well as the artifact.
+
+    Without flipping the gate after a human says go, resume would re-block the click.
+    """
+    from capability.replay.engine import replay
+    from capability.safety.risk import RiskPolicy, RiskRule
+
+    risky = artifact.model_copy(deep=True)
+    risky.steps[3].risk = RiskLevel.RISKY
+    policy = RiskPolicy(
+        rules=(
+            RiskRule(
+                id="every_click",
+                risk=RiskLevel.RISKY,
+                action="click",
+                reason="test: every click is irreversible",
+            ),
+        ),
+        default=RiskLevel.SAFE,
+        default_submit=RiskLevel.RISKY,
+        submit_indicators=("submit",),
+    )
+    result = replay(
+        risky,
+        PARAMS,
+        base_url=fixture_site.base_url,
+        mode="unattended",
+        escalator=ScriptedEscalator(handler=lambda req, drv: (True, "approved")),
+        risk_policy=policy,
+        evidence_root=tmp_path / "evidence",
+        trace=False,
+    )
+    assert result.status is ReplayStatus.SUCCESS, result.summary_line()
+
+
 def test_nobody_on_call_means_the_run_ends_escalated(artifact, fixture_site, tmp_path) -> None:
     from capability.replay.engine import replay
 

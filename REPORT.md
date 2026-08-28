@@ -14,7 +14,7 @@ Discovery is perceive (numbered accessibility list), decide one action, act, rec
 
 A trace that you replay is unreviewable and works once. The recorder emits a document: declared parameters, declared outputs, per-step risk, a checkpoint after every action that changes something. You can read it, diff it, review it, and refuse it. `approval` starts at `draft`; nothing in the system promotes it.
 
-The recorder must parameterise, not memorise. If discovery ran with `account_id=13566`, the artifact says `{"param": "account_id"}` everywhere that value appeared (typed values, target names, URLs). The offline demo discovers against 13566 and replays against 13788 with no model. A recording would have replayed 13566 twice and looked like it worked.
+The recorder must parameterise, not memorise. If discovery ran with `account_id=13566`, the artifact says `{"param": "account_id"}` everywhere that value appeared (typed values, target names, URLs). The offline runner discovers against 13566 and replays against 13788 with no model. A recording would have replayed 13566 twice and looked like it worked.
 
 Every step carries an ordered list of ways to find its element, most portable first:
 

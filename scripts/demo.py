@@ -368,7 +368,7 @@ def clear_evidence() -> None:
     """Delete the previous run's evidence, outwaiting whatever is reading it.
 
     On Windows a scanner routinely holds a just-written log open for a second or two,
-    and a demo that dies on that is a demo nobody can rerun.
+    and a run that dies on that is a run nobody can rerun.
     """
     for attempt in range(6):
         try:

@@ -142,6 +142,8 @@ def cmd_replay(args: argparse.Namespace) -> int:
             safety=not args.no_safety,
             escalator=_escalator(args),
             echo=args.verbose,
+            allowlist_path=getattr(args, "allowlist", None),
+            risk_policy_path=getattr(args, "risk_policy", None),
         )
     except ParamValidationError as exc:
         print(f"{exc}", file=sys.stderr)
@@ -373,6 +375,14 @@ def _add_guardrail_flags(parser: argparse.ArgumentParser) -> None:
         "--no-safety",
         action="store_true",
         help="run without allowlist, risk policy or redaction. For debugging only.",
+    )
+    parser.add_argument(
+        "--allowlist",
+        help="path to an allowlist YAML (defaults to config/allowlist.yaml)",
+    )
+    parser.add_argument(
+        "--risk-policy",
+        help="path to a risk-policy YAML (defaults to config/risk_policy.yaml)",
     )
 
 

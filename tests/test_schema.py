@@ -45,7 +45,7 @@ def test_round_trip_is_lossless(artifact: Artifact) -> None:
 
 def test_round_trip_through_disk(tmp_path: Path, artifact: Artifact) -> None:
     path = save_artifact(artifact, tmp_path)
-    assert path.name == "parabank.demo_capability.v1.json"
+    assert path.name == "parabank.test_capability.v1.json"
     assert load_artifact(path) == artifact
 
 
@@ -151,11 +151,51 @@ def test_type_requires_a_value_and_click_forbids_one() -> None:
         )
 
 
-def test_value_ref_is_exactly_one_of_literal_or_param() -> None:
+def test_value_ref_is_exactly_one_of_literal_param_or_context() -> None:
     with pytest.raises(ValidationError, match="forbids param"):
         ValueRef(kind="literal", literal="a", param="b")
     with pytest.raises(ValidationError, match="requires param"):
         ValueRef(kind="param")
+    with pytest.raises(ValidationError, match="requires context"):
+        ValueRef(kind="context")
+    assert ValueRef.of_context("txn_token").kind == "context"
+
+
+def test_context_value_must_name_a_prior_read_step() -> None:
+    with pytest.raises(ValidationError, match="not the id of a prior read step"):
+        make_artifact(
+            steps=[
+                Step(
+                    id="type_token",
+                    index=0,
+                    action=ActionType.TYPE,
+                    target=make_target("the token field", role="textbox", name="Token"),
+                    value=ValueRef.of_context("txn_token"),
+                )
+            ]
+        )
+
+
+def test_a_read_step_id_may_be_consumed_as_context_later() -> None:
+    artifact = make_artifact(
+        steps=[
+            Step(
+                id="txn_token",
+                index=0,
+                action=ActionType.READ,
+                target=make_target("the hidden token", role="textbox", name="Token"),
+            ),
+            Step(
+                id="fill_token",
+                index=1,
+                action=ActionType.TYPE,
+                target=make_target("the hidden token", role="textbox", name="Token"),
+                value=ValueRef.of_context("txn_token"),
+            ),
+        ]
+    )
+    assert artifact.steps[1].value.kind == "context"
+    assert artifact.steps[1].context_refs() == {"txn_token"}
 
 
 # -- artifact-level consistency --------------------------------------------
